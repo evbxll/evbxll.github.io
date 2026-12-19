@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lonely Color - evanbell.site</title>
+    <meta name="description" content="10 players. One color wheel. Find the loneliest spot." />
+    <script>
+      // Set the theme before the page paints, so dark mode never flashes white.
+      (function () {
+        // Follow the system setting unless the visitor picked the other theme with the toggle;
+        // dark when the browser states no preference.
+        var saved = localStorage.getItem('theme-choice');
+        var light = window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.dataset.theme = saved || (light ? 'light' : 'dark');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+        },
+        svg: { fontCache: 'global' },
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner wide">
+        <a class="site-home" href="/">Projects</a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/about/">About</a>
+          <button class="theme-toggle" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-content"><article class="project wide">
+  <header class="project-head">
+    <ul class="project-tags"><li>games</li><li>web</li>
+    </ul>
+    <div class="project-title-row">
+      <h1 class="project-title" data-edit-field="title">Lonely Color</h1>
+      <a class="button" href="#play">Play it</a>
+    </div>
+    <p class="project-blurb-lead" data-edit-field="blurb">10 players. One color wheel. Find the loneliest spot.</p>
+    <dl class="project-facts">
+      <div><dt>Started</dt><dd>Dec 2026</dd></div>
+      <div class="fact-wide"><dt>Last update</dt><dd>Dec 2026<span class="fact-note"> · Live at lonelycolor.com.</span></dd></div>
+      <div><dt>Length</dt><dd>6 min read</dd></div>
+    </dl>
+    <details class="changelog">
+      <summary>Changelog <span class="changelog-count">3 entries</span></summary>
+      <ol>
+        <li>
+          <time class="changelog-date" datetime="2026-12-12">Dec 2026</time>
+          <span class="changelog-note">Live at lonelycolor.com.</span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-12-11">Dec 2026</time>
+          <span class="changelog-note">Narrowed to one game and named it Lonely Color.</span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-12-10">Dec 2026</time>
+          <span class="changelog-note">Prototype: a week of crowd games played against a bot crowd.</span>
+        </li>
+      </ol>
+    </details>
+    <aside class="why" aria-label="Why I made this">
+      <p class="section-label">Why I made this</p>
+      <div data-edit-field="why"><p>I was playing <a href="https://krillion.io">Krillion</a> and found that its creator is a lot like me (23, a programmer). I understood the reference to the “Krillion” meme instantly, and it felt like a simple game that I could have made (I’m not saying it’s easy: if the idea were that easy, I would have thought of it). As of Dec 2026, I estimate the site has made around $10 million from ads, in-game payments and so on. I play <a href="https://www.nytimes.com/games/wordle/index.html">Wordle</a> and consider myself an enjoyer of daily games, so I thought I could try my hand at one.</p>
+</div>
+    </aside>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Lonely Color" hidden></div>
+
+  <div class="project-body">
+    <nav class="toc" aria-label="On this tab" hidden></nav>
+    <div class="project-content prose">
+      <h1 id="the-game">The game</h1>
+
+<h2 id="rules">How it plays</h2>
+
+<p>You and nine other players each pick one spot on a color wheel. When the round closes, every point on the wheel goes to whoever picked closest to it, and the player with the biggest patch wins. There is no right color. Where the empty space is depends on what everyone else picked that day.</p>
+
+<p>There are two modes. Quick rounds last two minutes and are what you see on the front page. The daily round closes at midnight New York time, for people who like a once-a-day game. Each mode has its own leaderboards: this week and all time for the daily round, today and this week for quick rounds.</p>
+
+<h2 id="fairness">Fairness</h2>
+
+<ul>
+  <li>For the daily round, everyone who played is shuffled at midnight and dealt into tables of about ten, sized evenly so nobody ends up at a tiny leftover table. Bots only fill seats on days that are short of players, and the How it works page says so.</li>
+  <li>Nobody can see picks before a round closes, so you can’t scout with a second account.</li>
+  <li>Accounts only exist so nobody can take your name. You can play as a guest, or claim a name and get a generated passphrase instead of a password.</li>
+  <li>Friends can sit at their own table with a code. It has its own leaderboard, just for fun.</li>
+</ul>
+
+<p>Most of the reasons for this are under <a href="#what-makes-a-good-game">what makes a good game</a>.</p>
+
+<h1 id="what-makes-a-good-game">What makes a good game</h1>
+
+<h2 id="didnt-make-it">The games that didn’t make it</h2>
+
+<p>Lonely Color wasn’t my first idea. It was roughly the fifteenth, and the ones before it taught me most of what’s on this page.</p>
+
+<p><strong>A marble physics puzzle.</strong> You placed tools so that falling marbles piled up into a target shape. I dropped it after one playtest. Scores felt low, I couldn’t tell how to improve, and the physics was hard to predict. A live preview and markers showing which bins were over or under would have helped. The bigger problem was that solving it wasn’t creative. All the fun was in figuring out how the machine worked.</p>
+
+<p><strong>A site of psychology games.</strong> Next I made a set of daily crowd games inspired by the red/blue button: anchoring questions, guess two-thirds of the median, a public-goods pot, a volunteer’s dilemma, a stag hunt, and the button itself, with a “you said blue, you pressed red” reveal. Some of them were fun. Several were really psychology studies with a score attached.</p>
+
+<h2 id="know-the-trick">Knowing the trick</h2>
+
+<p>The test I ended up using was whether a game is still fun once you know the trick. The pot had a fixed best answer (put in nothing), so it was dead as soon as you saw it. Anchoring questions only work on people who haven’t heard of anchoring. I cut both.</p>
+
+<p>The games I kept have no fixed best answer. Your best move depends on what everyone else does that day, which is why Lonely Color has no right color.</p>
+
+<h2 id="one-sentence">Explaining the rules</h2>
+
+<p>The whole game fits in one sentence: “10 players. One color wheel. Find the loneliest spot.” If a rule needed explaining, I treated that as a problem with the design. I carried this into the interface too, so there are no “tap the wheel” hints, no instruction text, and no empty placeholders that need a caption.</p>
+
+<h2 id="reading-people">Reading other players</h2>
+
+<p>Picking the rarest of six identical options is pure luck. Picking a lonely spot on a color wheel isn’t, because people are predictable. My guess, which the bots in the lab are built around, is that people crowd onto bright favorites, and then the people trying to be clever crowd into greys and pastels. Guessing where the crowd will go is where the skill comes in.</p>
+
+<h2 id="bot-lab">The bot lab</h2>
+
+<p>Before any real players, I ran every game in a lab with five kinds of bot: random, instinct (human habits like favorite numbers and bright colors), copycat, and bots that think one or two steps ahead. Each bot only saw its own table’s last result.</p>
+
+<p>I wanted to see that no style stays ahead for long. If players copy whoever did better, then in a fair game a winning style spreads until it gets crowded and loses its edge.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Game</th>
+      <th>How it works</th>
+      <th>What the lab found</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Lonely Color</td>
+      <td>Pick a spot on the wheel. Biggest patch wins.</td>
+      <td>No thinking style wins. Spreading out beats picking favorites.</td>
+    </tr>
+    <tr>
+      <td>Volunteer</td>
+      <td>If anyone volunteers, everyone else gets more than the volunteers. If nobody does, everyone gets nothing.</td>
+      <td>It works.</td>
+    </tr>
+    <tr>
+      <td>Lonely number</td>
+      <td>The lowest number nobody else picked wins.</td>
+      <td>Close to a lottery with 100 players. It only became balanced at tables of 20, with numbers 1 to 15, 100 points for the lowest unique number and 25 for any other unique one.</td>
+    </tr>
+    <tr>
+      <td>Greed</td>
+      <td>Everyone asks for points. If the average ask is too high, nobody gets paid.</td>
+      <td>Everyone scored almost nothing. One player’s ask barely moves the average, so nobody holds back.</td>
+    </tr>
+    <tr>
+      <td>Two-thirds</td>
+      <td>Guess two-thirds of the median pick.</td>
+      <td>Once players learn it, everyone converges on the same answer and the game is solved.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I hid Greed and Two-thirds. I’d rather launch with fewer games than with one the bots had already broken.</p>
+
+<h2 id="details">Small details</h2>
+
+<p>A lot of whether a game feels fair comes down to small choices:</p>
+
+<ul>
+  <li>Guessing games have a 25-second limit, so nobody can just look the answer up.</li>
+  <li>“You against many others” felt like a game. “You against 5 others” felt like a chore.</li>
+  <li>You make one simple pick. Choosing a color <em>and</em> a brightness was one decision too many.</li>
+  <li>Targets use the median, not the mean, so one troll typing 100 can’t drag them.</li>
+  <li>Distance between colors is measured the way eyes see it (in OKLab), not as raw RGB numbers. Hue wraps around, so red sits next to magenta.</li>
+</ul>
+
+<h2 id="unfair">Luck</h2>
+
+<p>Part of what makes Krillion work is that it’s a little unfair, and the luck keeps it light. What frustrates me in its multiplayer mode is when it isn’t clear what counts as a right answer. So I kept some luck in Lonely Color, but the scoring is never ambiguous. You can see exactly which patch was yours.</p>
+
+<h2 id="one-board">Leaderboards</h2>
+
+<p>When the site had several games, I gave each its own leaderboards. A combined score across games mixes different skills, and it invites people to farm whichever game is easiest. Krillion is a single game, and that’s part of why it’s easy to understand. There’s more on <a href="#rules">how the boards work</a>.</p>
+
+<h2 id="sharing">Sharing</h2>
+
+<p>What you share is your result: a picture of the wheel with your patch on it. The red/blue button spread because people argued about it, which told me a little controversy helps. Random tables make screenshots hard to compare, so I added <a href="#fairness">friends tables</a>.</p>
+
+<h2 id="rhythm">Rhythm</h2>
+
+<p>A once-a-day game felt like a nice ritual, but also boring. So I made two-minute quick rounds the front page and kept the daily round for people who want the ritual.</p>
+
+<h2 id="differently">What I’d do differently</h2>
+
+<p>Distribution is the hard part, and I haven’t tried very hard at it yet. I’m also not sure a hub of several games is the right shape, and I still have a lot to learn there. The bigger question for me is whether to keep analyzing the game myself, or put real effort into distributing it and let the public tell me. I believe I can estimate how people will play and feel without needing many players, especially whether the game brings them back and whether they share it. That might be hubris, and I shouldn’t be that confident.</p>
+
+      <h1 id="play">Play it</h1>
+      <div class="play">
+        <div class="play-bar">
+          <span>Lonely Color, running live</span>
+          <a href="https://lonelycolor.com/" target="_blank" rel="noopener">Open full screen ↗</a>
+        </div>
+        <iframe class="play-frame" data-src="https://lonelycolor.com/" title="Lonely Color" loading="lazy" allow="fullscreen; clipboard-write"></iframe>
+      </div>
+    </div>
+  </div>
+</article>
+<script src="/assets/js/project.js?v=1797676143"></script>
+</main>
+
+    <script>
+      document.querySelector('.theme-toggle').addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        // Remember only a choice that differs from the system, so switching back follows it again.
+        if (next === system) localStorage.removeItem('theme-choice');
+        else localStorage.setItem('theme-choice', next);
+      });
+    </script>
+  </body>
+</html>

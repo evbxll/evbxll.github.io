@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quoridor - evanbell.site</title>
+    <meta name="description" content="A neural-network bot for the board game, playable in the browser." />
+    <script>
+      // Set the theme before the page paints, so dark mode never flashes white.
+      (function () {
+        // Follow the system setting unless the visitor picked the other theme with the toggle;
+        // dark when the browser states no preference.
+        var saved = localStorage.getItem('theme-choice');
+        var light = window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.dataset.theme = saved || (light ? 'light' : 'dark');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+        },
+        svg: { fontCache: 'global' },
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner wide">
+        <a class="site-home" href="/">Projects</a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/about/">About</a>
+          <button class="theme-toggle" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-content"><article class="project wide">
+  <header class="project-head">
+    <ul class="project-tags"><li>games</li><li>machine learning</li>
+    </ul>
+    <div class="project-title-row">
+      <h1 class="project-title" data-edit-field="title">Quoridor</h1>
+      <a class="button" href="#play">Play it</a>
+    </div>
+    <p class="project-blurb-lead" data-edit-field="blurb">A neural-network bot for the board game, playable in the browser.</p>
+    <dl class="project-facts">
+      <div><dt>Started</dt><dd>Dec 2023</dd></div>
+      <div class="fact-wide"><dt>Last update</dt><dd>Dec 2026<span class="fact-note"> · Scaling study and a new engine.</span></dd></div>
+      <div><dt>Length</dt><dd>43 min read</dd></div>
+    </dl>
+    <details class="changelog">
+      <summary>Changelog <span class="changelog-count">11 entries</span></summary>
+      <ol>
+        <li>
+          <time class="changelog-date" datetime="2026-12-01">Dec 2026</time>
+          <span class="changelog-note"><a href="#t-2026-12">Scaling study and a new engine.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-11-01">Nov 2026</time>
+          <span class="changelog-note"><a href="#t-2026-11">The long training run, then a pause.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-10-23">Oct 2026</time>
+          <span class="changelog-note"><a href="#t-2026-10">Audit, Rust engine and the playable site.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-04-01">Apr 2026</time>
+          <span class="changelog-note"><a href="#t-2026-04">Restructure.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2025-11-01">Nov 2025</time>
+          <span class="changelog-note"><a href="#t-2025-11">Rework.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2025-06-01">Jun 2025</time>
+          <span class="changelog-note"><a href="#t-2025-06">Numba speed-ups.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2024-11-01">Nov 2024</time>
+          <span class="changelog-note"><a href="#t-2024-11">AlphaDumb.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2024-10-01">Oct 2024</time>
+          <span class="changelog-note"><a href="#t-2024-10">A transformer model.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2024-06-01">Jun 2024</time>
+          <span class="changelog-note"><a href="#t-2024-06">Back to Python.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2024-01-01">Jan 2024</time>
+          <span class="changelog-note"><a href="#t-2024-01">A detour into C++.</a></span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2023-12-23">Dec 2023</time>
+          <span class="changelog-note"><a href="#t-2023-12">First Python version.</a></span>
+        </li>
+      </ol>
+    </details>
+    <aside class="why" aria-label="Why I made this">
+      <p class="section-label">Why I made this</p>
+      <div data-edit-field="why"><p>In my sophomore year (Dec 2023), my friend group at MIT made a friendly bet about who could build the best <a href="https://en.wikipedia.org/wiki/Quoridor">Quoridor</a> bot over IAP, inspired by all the AI/ML advances we had been learning about in classes. Some of the group flaked on making a bot and we never actually ran the competition, but I’ve been thinking about and working on this game on and off ever since.</p>
+
+<p>I don’t remember exactly why we chose Quoridor. I think it was because it had very little expert play and its online theory was underdeveloped. There also weren’t many good published bots: I could beat them all at the time, and I assumed I was far from an optimal player.</p>
+
+<p>Quoridor is a very fun game to play: simple, yet computationally complex. By the usual estimates it has a few hundred times fewer positions than chess but almost twice as many moves to choose from each turn, so its game tree is about 10³⁹ times larger (10¹⁶² possible games against chess’s 10¹²³). It’s also very fun to watch bots play, with activity usually happening across the whole board.</p>
+</div>
+    </aside>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Quoridor" hidden></div>
+
+  <div class="project-body">
+    <nav class="toc" aria-label="On this tab" hidden></nav>
+    <div class="project-content prose">
+      <h1 id="story">Story</h1>
+
+<h2 id="bet">The bet</h2>
+
+<p>The project started as a bet among my friends at MIT, who were all getting into machine learning. We would each build a Quoridor bot over IAP, however we liked, and at the end the bots would play each other. There were no real stakes.</p>
+
+<p>The competition faded. Over IAP we were all taking classes and doing other things, and it turned out to be a lot of work just to implement Quoridor’s rules and an engine, before you even get to a bot. None of the others ended up with a fully working bot, so our bots never played each other and the bet fizzled out. I kept working on the game on and off, as an interesting problem.</p>
+
+<p>You can play the current bot at <a href="https://evanbell.site/quoridor/">evanbell.site/quoridor</a>, on boards from 5x5 to 13x13.</p>
+
+<h2 id="scaffold">Where the code started</h2>
+
+<p>The first commit, in Dec 2023, was mostly other people’s code. It was a student project (<a href="https://github.com/dimitrijekaranfilovic/quoridor">dimitrijekaranfilovic/quoridor</a>, GPL-3.0) with minimax, alpha-beta, expectimax and Monte Carlo tree search bots, plus a referee from a University of Athens Quoridor course. My own edits came to about 125 lines. Within five days I had deleted the referee files and the expectimax and MCTS bots, and rewritten the rules engine. By the end of 2024 under 1% of the lines came from that first commit, and since late 2025 effectively none.</p>
+
+<p>I started from this repo as a jumping-off point, but quickly found that I didn’t actually like the implementation and wanted to write my own, so I basically abandoned most of what was there.</p>
+
+<h2 id="detours">The detours</h2>
+
+<p>In Jan 2024 I ported everything to C++ in a separate repo, and in Jun 2024 I came back to Python. The engine has <a href="#engine-languages">changed language several times</a> since.</p>
+
+<p>My first thought when using C++ was that it could just be much faster. Obviously, C++ is a compiled language, and so I thought I could use fixed-length arrays and have the entire engine run much faster. I had identified that engine speed was poor in the Python implementation at the time. I was also looking to practice my C++, and it was early: let me switch to C++.</p>
+
+<p>It ended because it was hard to iterate on. It was annoying to recompile constantly. I wasn’t really able to test new ideas for the engine out well.</p>
+
+<p>I also realized that I needed to port a lot of the game state into a neural net so that I could actually train AI models on it, and C++ was annoying for that: it was too clunky for using on work I didn’t have fully spec’d out. And I realized that most of Python’s libraries for ML are written in C++ anyway, and so I wasn’t gaining any more speed than I would have by just being clever about my Python.</p>
+
+<h2 id="self-play-turn">Turning to self-play</h2>
+
+<p>I ended the C++ repo in Jun 2024 when I realised that nobody plays Quoridor well enough to learn from, so there was no good data to train on. The bot would have to make its own, AlphaZero-style, and that was easier to wire up in Python. From then on the plan was a bot that learns from its own games. My <a href="#early-nets">first networks</a> learned very little, and the first real self-play loop, which I called <a href="#alphadumb">AlphaDumb</a>, came in Nov 2024.</p>
+
+<h2 id="on-and-off">On and off</h2>
+
+<p>I worked on it in bursts. The longest gaps without a commit in either repo were about five months in the first half of 2024 and six after Apr 2026, with several of three or four months in between. Most of the work is recent: 11 commits in 2023, 57 in 2024, 56 in 2025, and 291 in 2026 by mid-November. The <a href="#t-2023-12">timeline</a> has the bursts.</p>
+
+<h2 id="claude-phase">Coming back with Claude</h2>
+
+<p>From Oct 2026 I did most of the work with Claude Code. It started with an <a href="#audit">audit</a> of the whole pipeline, which turned up bugs that had been in the training data for months. Then came a rewritten trainer, a proper way to <a href="#ladder">measure strength</a>, a <a href="#rust-port">Rust engine</a> and the <a href="#browser-search">public site</a>. I had used some AI help since Jul 2025, but the bulk of it came in three weeks across Oct and Nov 2026.</p>
+
+<p>What changed was trust. Claude got better at writing tests, and I became more willing to let it test and hunt for bugs. I still read its reports critically, but they became reliable enough that I could read a report, skim the code and move on, which let me iterate much faster.</p>
+
+<h2 id="status">Where it stands</h2>
+
+<p>In Nov 2026 I parked the project with one model on the site, trained for <a href="#lineage">1,055 generations</a>. It is far from the best it could be. Training had <a href="#plateau">flattened out</a>, and the same network still gets <a href="#x-search-scaling">clearly stronger with more search</a>, up to 2,048 simulations. In Dec 2026 I picked it up again for a <a href="#x-scaling-study">study of how strength scales with compute</a>, and for that I rewrote the <a href="#rust-engine">engine from scratch</a>.</p>
+
+<p>I can’t get anywhere near beating the current bot on 9x9, even when I let myself undo moves. I haven’t tried terribly hard, but I’ve never beaten it, and the only way I might is by cheating and looking at what the network would play. It is far, far better than me.</p>
+
+<p>I’ve never played it against other Quoridor bots, but I have a <a href="#arena">rough guess</a> at how it compares.</p>
+
+<h1 id="engine">Engine</h1>
+
+<h2 id="rules">The rules as played</h2>
+
+<p>The engine plays standard Quoridor on an $N \times N$ board. Player 1 starts in the middle of the bottom row and moves first. A pawn steps to a free neighbouring square or jumps over the other pawn. A wall is two cells long and sits on the grid of intersections; it may not overlap or cross another wall, or cut either player off from their goal. On top of that I added a few <a href="#house-rules">house rules</a>: diagonal jumps only when the straight jump is blocked, two draw rules, and a wall count for each board size.</p>
+
+<h2 id="engine-languages">Python, C++, Python again</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>period</th>
+      <th>language</th>
+      <th>what happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dec 2023</td>
+      <td>Python</td>
+      <td>rules for any board size, jumps, a cache of legal walls, the first bots</td>
+    </tr>
+    <tr>
+      <td>Jan to Jun 2024</td>
+      <td>C++</td>
+      <td>a port of my own week-old Python, later with a GUI and game logging; abandoned Jun 2024</td>
+    </tr>
+    <tr>
+      <td>Jun 2024 to 2025</td>
+      <td>Python with NumPy</td>
+      <td>the ML years; a first try at Numba in Dec 2024 that didn’t work out</td>
+    </tr>
+    <tr>
+      <td>Jun 2025 to Oct 2026</td>
+      <td>Python with <a href="#numba">Numba</a></td>
+      <td>the hot paths compiled; this engine stayed the reference until Dec 2026</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td><a href="#rust-port">Rust (port)</a></td>
+      <td>a line-for-line port of the Numba engine, for self-play only</td>
+    </tr>
+    <tr>
+      <td>Oct 2026</td>
+      <td><a href="#ts-port">TypeScript</a></td>
+      <td>a port for the browser</td>
+    </tr>
+    <tr>
+      <td>Dec 2026</td>
+      <td><a href="#rust-engine">Rust (new)</a></td>
+      <td>designed from scratch on bitboards; the only engine I develop on now, though the site still runs the TypeScript port</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I never measured whether the C++ version was actually faster than the Python of the time, and in hindsight the detour was a mistake.</p>
+
+<h2 id="wall-legality">Checking wall legality</h2>
+
+<p>A wall may never close off a player, so every wall placement needs a check that both players still have a path. That check is most of what makes the engine slow. My notes from Dec 2024 put move execution at over 90% of search time on 9x9.</p>
+
+<p>These are the ideas I tried, in order:</p>
+
+<ul>
+  <li><strong>A monotone cache</strong> (Dec 2023). Walls are only ever added, so a wall that is illegal stays illegal. The engine keeps the set of legal walls and only rechecks walls that were legal before. This idea from the first week lasted until the Dec 2026 rewrite.</li>
+  <li><strong>Path searches.</strong> A* in 2023 and in C++, then from 2024 a depth-first search for “can still reach the goal” and a breadth-first search for distances. In Jun 2025 both were rewritten in Numba with shared scratch buffers.</li>
+  <li><strong>A symmetric search</strong> (Jun 2025): a bidirectional search from the two cells on either side of the new wall until the frontiers meet. It was slower, so I dropped it, and I didn’t keep the numbers.</li>
+  <li><strong>The two-contact shortcut</strong> (Oct 2026). A wall can only cut a region off if at least two of its three grid points touch the border or other walls, so walls that touch fewer skip the path search entirely. I took the rule from Grant Slatton’s work on solving Quoridor.</li>
+  <li><strong>A shortest-path filter</strong> (Oct 2026). A wall that cuts a player off has to block every path to the goal, including the shortest path the engine already knows. So only walls across that path need a search.</li>
+</ul>
+
+<h2 id="numba">Numba</h2>
+
+<p>The Numba engine of Jun 2025 was the first I benchmarked: about 5,300 to 6,100 actions per second in random 9x9 games, including the Python loop around it. That benchmark turned out to be unreliable. It timed whole games, which vary in length, and it reported 20-39% “improvements” that no code change explained. In Oct 2026 I replaced it with one that times single operations on a fixed set of positions, across several processes, with significance tests.</p>
+
+<p>The numbers below aren’t comparable with that first one: it came from the old harness, apparently on a Mac, and the Numba speed-ups in between (one the same day as the measurement) were never benchmarked.</p>
+
+<p>With the new benchmark, three changes in Oct 2026 took random 9x9 games from 85,000 to 181,000 actions per second (2.1x). They were copying a position without rebuilding it from scratch, the two-contact shortcut, and building the legal-move mask in one compiled call instead of several Python steps. The same day I found a stale Numba cache that had made one function take 806 µs per call instead of 110.</p>
+
+<h2 id="validation">Making every state legal</h2>
+
+<p>Until Oct 2026 the engine trusted its callers to pass only legal actions. When I finally wrote tests for illegal ones, 9 of the 16 failed. A pawn could move onto the other pawn, jump with nobody to jump over, go diagonal when the straight jump was open, or move by any displacement at all. A player with no walls left could still place one. Out-of-range actions wrote outside the wall array, since Numba doesn’t check bounds. Now the engine validates every action and leaves the state unchanged when it rejects one, at a cost of 2-4%.</p>
+
+<p>I had always wanted an engine that only allows legal states, mostly for training. The action space is large, but only a small part of it is legal in any position. If the engine guarantees legality, the network’s policy can be measured against the legal moves alone: every training target already gives illegal moves zero weight, no model has to learn which moves are illegal, and the networks can be simpler.</p>
+
+<h2 id="perft">Checking the rules</h2>
+
+<p>Perft counts every move sequence from a position to a given depth. From the 9x9 start the engine gives 131, 16,677, 2,062,264 and 247,569,030 at depths 1 to 4, the same as the independent Titanium engine. Since Oct 2026 I also check the rules against a separate, deliberately plain Python version, and check every port (Rust, TypeScript, the new engine) move by move against the one before.</p>
+
+<h2 id="rust-port">The first Rust engine</h2>
+
+<p>Before porting anything I <a href="#x-rust">measured where Rust would help</a>. Porting only the hot functions bought almost nothing, because each call from Python costs about half a microsecond, but porting the whole search tree was worth it. In late Oct 2026 I merged a line-for-line port of the rules, the search, the cache and the encoder, with the network still in PyTorch.</p>
+
+<p>On 9x9, random playouts went from 201,000 to 1,549,000 moves per second (7.7x). Self-play went from 2,516 to 17,762 games per hour in one process (7.1x), once I added CUDA graphs, half-precision inference and ran the network while the CPU searched. I checked the port against the Numba engine over 262,092 moves on boards up to 11x11: no mismatch, and identical search visit counts. From Nov 2026 it was the only engine used for training self-play.</p>
+
+<h2 id="rust-engine">The engine from scratch</h2>
+
+<p>The port copied choices that made sense in Numba but not in Rust, so in Dec 2026 I rewrote it from scratch. A position is now 36 bytes: two 128-bit masks for the walls, plus the pawns and the walls left, always seen from the player to move. Path searches flood the whole board at once with bit shifts. There is no legal-wall cache any more, because rebuilding from nothing was faster than keeping it up to date.</p>
+
+<p>On 9x9, copying a position, placing a wall and listing the legal moves now takes 0.4 µs instead of 3.9 µs. To choose the next move to try, the search scans only the moves it has already tried plus the best untried one, which is 8 to 14 times faster than scanning all of them. Overall, self-play went from about 75,000 CPU cycles per simulation to 19,000 to 23,000, of which about 10,000 are the engine’s own. The search also <a href="#repetition-search">knows that repeating a position is a draw</a> now.</p>
+
+<p>To check it, I compared it with a plain Python reference move by move and visit by visit, and ran the same perft. At equal budgets it plays level with the old search, scoring 0.493 to 0.496 over 300 to 800 colour-swapped pairs. An independent review also compared the rules with its own brute-force version on 199,000 positions and found one bug, now fixed. For now it handles boards up to 11x11; 13x13 needs a wider board type.</p>
+
+<h2 id="ts-port">The browser port</h2>
+
+<p>The site runs a TypeScript port of the rules, the encoding and the search, built from Oct 2026. Its tests use data generated by Python: perft counts, whole random games, the exact input planes and the exact visit counts of searches. When I replayed the site’s games in Python, all 742 network moves matched.</p>
+
+<h1 id="board-encoding">Board encoding</h1>
+
+<h2 id="enc-first">First encodings</h2>
+
+<p>The first input, in Jun 2024 in PyTorch, had three planes. Two held the horizontal and vertical walls, each marked at the intersection where the wall’s middle sits. The third held both pawns, +1 for one and -1 for the other. The walls left went in as plain numbers after the convolutions.</p>
+
+<p>A wall spans two cell edges and covers the intersection between them, so there were several ways to mark it, and I debated which would work best before settling on the middle intersection. I put the pawns in image planes rather than giving their coordinates so the whole input fits one tensor with no extra vector attached, and so the network gets the spatial relationship between pawns and walls for free, if it wants to use it.</p>
+
+<p>For the <a href="#x-transformer">transformer</a> of Oct 2024 the board became a sequence of 228 tokens on 9x9: one per wall segment, one per cell, the two wall counts and whose turn it is. That was the only time walls were encoded as segments instead of anchors, and the only time the input said whose turn it was.</p>
+
+<h2 id="mover-view">The mover’s view</h2>
+
+<p>Since Nov 2024 the network always sees the board from the side of the player to move. For player 2 the board is turned 180 degrees and the pawn and wall-count planes are swapped. The pawns became two one-hot planes and the wall counts two constant planes. These six planes are still the core input:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>plane</th>
+      <th>contents</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1, 2</td>
+      <td>horizontal and vertical walls, at their anchors</td>
+    </tr>
+    <tr>
+      <td>3, 4</td>
+      <td>mover’s pawn, opponent’s pawn</td>
+    </tr>
+    <tr>
+      <td>5, 6</td>
+      <td>mover’s walls left, opponent’s walls left</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I did it to get better training samples. I first considered showing every game from the winner’s side and, flipped, from the loser’s, so the network would see winning and losing equally. The problem is move parity: it matters whose move it is, and I would have had to add that as an input. Showing each position from the side of the player to move solves both. Every game splits roughly evenly into winning and losing perspectives, and the network learns one simple spatial goal: the player to move always heads for the top row. The game’s left-right symmetry is useful too, through <a href="#mirror">mirror augmentation</a>.</p>
+
+<p>The catch is that the network can’t tell player 1 from player 2, so it can’t see a first-move advantage. If odd and even boards favour different players, a network trained on odd boards shouldn’t be used on even ones, and its training may be slightly skewed too. If one player has a significant natural advantage on any board size, the input should say who is moving, and the way I build training data needs rethinking. That’s worth testing.</p>
+
+<h2 id="flip-bugs">The flip bugs</h2>
+
+<p>I had the flip wrong for most of its life:</p>
+
+<ul>
+  <li><strong>Nov 2024, first week.</strong> Only the walls were turned, not the pawns, and the turned walls were off by one. I fixed it in Nov 2024.</li>
+  <li><strong>Jun to Nov 2025.</strong> The Numba rewrite rolled the wall planes the wrong way, so player 2’s walls were shifted by two. No commit names this bug; I found it reading the code in Dec 2026.</li>
+  <li><strong>Nov 2025 to Oct 2026.</strong> A fix to how moves were translated in the search rotated player 2’s wall moves a second time. On half of all training positions the target walls pointed 180 degrees away from the board the network was shown. I found and fixed it in the <a href="#audit">Oct 2026 audit</a>. The old data couldn’t be repaired.</li>
+</ul>
+
+<p>Pawn moves and the value head were unaffected, and the GUI only drew pawn moves, which is why I never saw anything wrong. Since the fix every training sample records whose move it was, so a bug like this can be traced.</p>
+
+<p>Finding it was painful. It meant a lot of my earlier training had been held back by bad data. I thought I had worked through the flipping logic carefully and validated it by looking at the data, and I had still missed it. It also felt good: after the fix, my progress finally matched what I expected a model of that size to manage.</p>
+
+<h2 id="action-space">Moves</h2>
+
+<p>The policy has one output per move, relative to the mover. There are 12 pawn moves (four steps, four straight jumps, four diagonals), then one output per horizontal wall slot and one per vertical: $12 + 2(N-1)^2$ in all, or 140 on 9x9. Most legal moves are walls; on 9x9, 128 of the 131 legal first moves are. A Jun 2024 version used the landing cell for pawn moves instead, which took 81 outputs on 9x9 rather than 12.</p>
+
+<p>Relative moves keep the output small. In global coordinates most cells are unreachable from any position, so most of the action space would be impossible moves, and the policy would have to work out where the pawn is before it could say where to go. With relative moves there are always the same 12 possible pawn moves, and a habit like stepping forward sits in the same output every time, which makes it easier to learn.</p>
+
+<h2 id="path-planes">Path planes</h2>
+
+<p>Path information is obviously vital in this game, so I eventually gave it to the network to see whether it really helps. I had hoped the networks could learn from the raw board alone, in the spirit of AlphaGo Zero: no expert games and no human heuristics, and shortest paths felt like a human heuristic. I wanted the network to teach me something about the game. If it had learned to play well without path search, that would have been a great thing to find, and I half expected the path planes to get in the way of more interesting representations or tactics.</p>
+
+<p>In Oct 2026 I added four optional planes, computed by breadth-first search: each player’s distance to the goal from every cell, and the cells on each player’s shortest path. They cost about 5 µs per 9x9 position. Ten planes became the default the same month, and the published model uses them.</p>
+
+<p>I still don’t know whether they help. In the 7x7 experiment that <a href="#x-conv-vs-fc">compared the heads</a>, with two runs for each combination of head and planes, the path planes made no difference to the conv network beyond run-to-run noise. They did help early in training, and on the fc network. I kept them in the published model, but haven’t checked whether they matter on 9x9. The scaling study leaves them out, because they’re computed on the CPU and a FLOP count would miss that work. Showing the network <a href="#x-blocked-steps">blocked steps</a> instead of wall anchors made no difference either.</p>
+
+<h2 id="mirror">Mirror augmentation</h2>
+
+<p>Since Oct 2026 half of every training batch is mirrored left to right, positions and moves alike, so every sample has a free twin. Before that I used no symmetry besides the mover’s view.</p>
+
+<p>I had thought about augmenting with rotations but wasn’t thorough about it. Until then most of my time went into fixing bugs and improving the engine, and this felt like an optimisation I wasn’t ready for, so I never got round to the mirror.</p>
+
+<h1 id="search">Search</h1>
+
+<h2 id="early-bots">Minimax and path-search</h2>
+
+<p>The first bots, in Dec 2023, scored a position by comparing breadth-first shortest-path distances, mine against the opponent’s. Even that simple bot was already better than me. There was a minimax bot with alpha-beta pruning, two plies deep, and a bot called expectimax that was really a one-ply greedy search. I renamed that one path-search and deleted the scaffold’s MCTS and expectimax files. In Jun 2025 the path-search bot won 100 of 100 games against a random bot on 9x9. I removed minimax that month, and replaced the path-search bot with the <a href="#evan-bot">Evan bot</a> in Oct 2026.</p>
+
+<h2 id="alphadumb-mcts">AlphaDumb’s MCTS</h2>
+
+<p>Tree search came back in Nov 2024 with AlphaDumb. It took priors from the network and selected moves by $Q + c\,P\sqrt{N}/(1+n)$. At first it scored leaves with random rollouts sampled from the priors, and then the value head replaced the rollouts. I also made the search multi-threaded, with each thread penalising the nodes it was exploring. That looked fast at first, but a week later I doubted the threads were helping at all.</p>
+
+<h2 id="search-2025">2025: hashing and threads</h2>
+
+<p>In Nov 2025 I restructured the searches into a class hierarchy, including a variant that took leaf values from path distances and priors from the network. I added position hashing, with nodes shared across games, and Dirichlet noise, and fixed the threaded search’s virtual loss. My notes from then say the search agent needed rethinking. By my estimate then, a 9x9 game has about 20 legal moves per turn on average but up to 131, and it made no sense to expect the model to learn which moves are legal.</p>
+
+<h2 id="puct">Standard PUCT</h2>
+
+<p>In Oct 2026 I replaced the search with standard PUCT. The old search tried every legal child once before using its scores, so a 9x9 node needed about 131 visits before the search could go any deeper. With a network that put 90% of its prior on one move, the old search gave that move 68% of 400 visits, where the new one gives it 100%. The old search had also kept one tree across all self-play games, so the targets of later games were dominated by earlier ones.</p>
+
+<p>The new search follows a short written contract: one sign flip on the way up, a fresh tree per game, and the chosen subtree kept between moves. The selection rule is $Q(a) + c\,P(a)\sqrt{1 + N}/(1 + n(a))$ with $c = 1.5$.</p>
+
+<h2 id="fpu">First-play urgency</h2>
+
+<p>The new search valued untried moves as draws, and the next day 9x9 self-play <a href="#x-fpu-collapse">collapsed</a>: player 1 won about 90% of games. A losing player sees every untried move as better than its real options, so it spreads its visits over nearly every wall. Untried moves now get the node’s mean value minus $0.25\sqrt{\text{visited prior}}$, as in Leela and KataGo.</p>
+
+<h2 id="evan-bot">The heuristic and the Evan bot</h2>
+
+<p>In Oct 2026 I gave the search an evaluator that needs no network. The value comes from the two shortest paths, $\tanh(0.3\,(d_{\text{opp}} - d_{\text{own}} + 0.5))$. The priors favour pawn steps that shorten my path, and walls in proportion to the steps they add to the opponent’s. Without that focus, a uniform prior spreads the search thin over hundreds of walls on large boards.</p>
+
+<p>The <strong>Evan bot</strong> is this search at 100 simulations. I calibrated it by hand on 9x9 over about five games. At 5 simulations it just walked across the board; at 100 I won about half, and it felt competent and beatable. It became the <a href="#anchor">zero of every rating</a> and the site’s Normal level. More simulations make it only <a href="#x-heuristic-budget">a little stronger</a>, and a network beats it <a href="#x-trained-vs-heuristic">even at equal thinking time</a>.</p>
+
+<p>At high simulation counts this is Monte Carlo tree search with shortest paths as the heuristic, and for Quoridor that is very strong. It isn’t unbeatable, but it was strong enough to be frustrating, and I gave up fairly easily: I want to build a bot that plays well, not to get very good at Quoridor myself. It was encouraging, though. Most bots published online at the time played at or below my level, so a simple heuristic search that comfortably beat me suggested there was a lot of room above, and a higher ceiling for what neural networks might do.</p>
+
+<h2 id="search-speed">Batching and speed</h2>
+
+<p>Searching one tree at a time, 91% of the time went to the network. Since Oct 2026 self-play searches many trees side by side and sends their new positions to the network in one batch. On 9x9 that took one tree’s 315 simulations per second to 12,434 across 128 trees. Network results are also cached by position, and CUDA graphs made self-play about 1.6x faster on the GPU. The rest of the speed came from the <a href="#rust-port">Rust port</a>.</p>
+
+<h2 id="repetition-search">Repetition in the search</h2>
+
+<p>Since Oct 2026 a game is drawn on the third repetition of a position, but until Dec 2026 the search didn’t know that, so a leading player could shuffle back and forth until the game was drawn. In the <a href="#rust-engine">new engine</a>, a position already seen in the game or on the current line counts as a draw inside the search. Walls are never removed, so only positions since the last wall need checking. The <a href="#x-scaling-study">scaling study</a> is what showed it was needed. There is also an optional penalty for repeating, which is off by default because it cost strength.</p>
+
+<h2 id="browser-search">Search in the browser</h2>
+
+<p>The site runs the same PUCT search in a Web Worker, with the network in onnxruntime-web on up to four threads, and it plays the same moves as the Python version. On a Ryzen 7 7700X desktop one 9x9 network evaluation takes 3.8 ms. A median Strong move takes 155 ms and a Max move 635 ms. I don’t use WebGPU: it was slower at batch sizes up to 8, and would need a batched search that breaks parity with Python. I haven’t measured laptops or phones.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>level</th>
+      <th>engine</th>
+      <th>simulations</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Beginner</td>
+      <td>heuristic, varied moves</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Normal</td>
+      <td>heuristic (the Evan bot)</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>Strong</td>
+      <td>network</td>
+      <td>32</td>
+    </tr>
+    <tr>
+      <td>Max</td>
+      <td>network</td>
+      <td>200</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="training">Training</h1>
+
+<h2 id="early-nets">Early networks</h2>
+
+<ul>
+  <li><strong>Jun 2024.</strong> A brief try at a small classifier in Julia that predicted whether player 1 wins. It barely worked, and I moved on.</li>
+  <li><strong>Jun to Jul 2024, PyTorch.</strong> A small CNN trained on games logged from my own bots, predicting the winner. It learned very little.</li>
+  <li><strong>Oct 2024.</strong> A <a href="#x-transformer">transformer</a> over board tokens.</li>
+  <li><strong>Nov 2024.</strong> A plain MLP, which was no better.</li>
+</ul>
+
+<p>Looking back, I jumped into research too early. I tried many model sizes and architectures and tweaked settings that made no difference, while the real problems were elsewhere: the engine wasn’t optimised, I had no rigorous testing, and later the <a href="#flip-bugs">flip bugs</a> corrupted the data. Almost everything I chased was a red herring, because I hadn’t built a proper setup first.</p>
+
+<h2 id="alphadumb">AlphaDumb</h2>
+
+<p>In Nov 2024 I built AlphaDumb: an AlphaGo Zero-style residual network with a policy head and a value head, an <a href="#alphadumb-mcts">MCTS</a> guided by its priors, and pure self-play. Self-play used 1,000 simulations, and games over 100 moves were scored by a path race. A new network had to win 60% of 100 games to replace the old one, after which all training data was wiped. It did well on a 3x3 board. On larger boards it was terrible even against a random bot, and it got skittish when the two shortest paths crossed. By Dec 2024 my notes say that Quoridor is not Go.</p>
+
+<h2 id="trainer-2025">The 2025 trainer</h2>
+
+<p>In Nov 2025 I reworked the trainer. The network grew to 128 channels by 8 blocks, a replay buffer held 100,000 positions, self-play got Dirichlet noise, and promotion needed 52% over 50 games with a significance test. The same week I introduced the <a href="#flip-bugs">second rotation</a> of player 2’s walls. I did little training between then and Oct 2026.</p>
+
+<h2 id="audit">The audit (Oct 2026)</h2>
+
+<p>The Oct 2026 audit found more than the double rotation:</p>
+
+<ul>
+  <li>The winning move of each game was never stored, though it is the most informative sample.</li>
+  <li>Self-play ran without root noise, right next to a comment saying it had it. The noise parameter was also Go’s 0.03 instead of about 10 divided by the number of moves (0.07 on 9x9).</li>
+  <li>Policy targets were sharpened, games at the move limit were scored by a path heuristic, and the move limit cut off most small-board games.</li>
+  <li>The promotion test needed about 66% to pass, and returned “failed” even after passing.</li>
+  <li>Training by epochs meant more and more steps per new game as the buffer filled, and there was no held-out data to show over-fitting.</li>
+</ul>
+
+<p>I fixed all of it within two days. Targets became the standard ones (the raw visit counts, and the game result with draws as 0), evaluation swapped colours, training counted steps instead of epochs, and some games were held out. Any of these bugs could explain weak early results, though I never measured them against the old models.</p>
+
+<h2 id="loop">Today’s loop</h2>
+
+<p>Each cycle, or generation, plays 200 self-play games with <a href="#puct">PUCT</a> at 200 simulations, root noise, and a high temperature for the first 12 moves. The positions go into a window of the last 500,000 on 9x9. The network then trains with SGD (momentum 0.9, batch 256, constant learning rate 0.01) for about four passes over the new samples, with half of each batch <a href="#mirror">mirrored</a>. The strong runs have <a href="#x-gate">no promotion gate</a>.</p>
+
+<p>An untrained network’s self-play is close to aimless on larger boards, so new 9x9 runs start from a network <a href="#x-bootstrap">trained on 8,000 games of heuristic search</a>, stopped early on held-out loss. The scaling study skips this and starts from random weights.</p>
+
+<h2 id="architectures">Architectures</h2>
+
+<p>Both architectures share a residual tower of 3x3 convolutions. They differ in the heads:</p>
+
+<ul>
+  <li><strong>fc</strong> (the AlphaZero heads, from Nov 2024): the policy is a dense layer over the flattened board, so the weights fit one board size only.</li>
+  <li><strong>conv</strong> (from Oct 2026): wall moves come from a 2x2 convolution, whose output grid is exactly the wall-anchor grid. Pawn moves are read at the mover’s pawn, the value is pooled over the board, and every third block pools global information, as in KataGo. The wall-count planes are divided by the board’s starting walls. The same weights play every board size.</li>
+</ul>
+
+<p>Conv <a href="#x-conv-vs-fc">beat fc</a> and became the default in Oct 2026. The published model is conv with 10 planes and 128 channels by 8 blocks, 2,474,767 parameters in all. I have never trained anything larger.</p>
+
+<h2 id="lineage">The published lineage</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>stage</th>
+      <th>generations</th>
+      <th>cycle time</th>
+      <th>self-play games</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>first run, Python self-play</td>
+      <td>1 to 105</td>
+      <td>10.9 h</td>
+      <td>20,800</td>
+    </tr>
+    <tr>
+      <td>continued on the Rust port</td>
+      <td>106 to 905</td>
+      <td>22.5 h</td>
+      <td>160,000</td>
+    </tr>
+    <tr>
+      <td>learning rate 0.001</td>
+      <td>906 to 1,055</td>
+      <td>2.7 h</td>
+      <td>30,000</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>That’s about 36 hours of cycle time on one RTX 3070 desktop, plus the 8,000 bootstrap games. Gen 105 went on the site first, in Oct 2026, and gen 1,055 replaced it as <code class="language-plaintext highlighter-rouge">convolutional-v2</code> in Nov 2026. Gen 1,055 is rated +784 against the Evan bot at 25 simulations on the <a href="#ladder">final ladder</a>.</p>
+
+<p>My first pick was gen 70, chosen with the <a href="#yardstick">yardstick</a>, which couldn’t tell generations apart. The ladder later put it 142 Elo below gen 105.</p>
+
+<h2 id="plateau">The plateau</h2>
+
+<p>At learning rate 0.01, strength rose about 85 Elo per doubling of generations from gen 105 to 905, but only +12 from 700 to 905, which is within noise. <a href="#x-lr-drop">Dropping the learning rate</a> to 0.001 gave a one-time +71 and then nothing.</p>
+
+<p>Over the same stretch the value loss kept falling while strength stayed flat, and player 1’s share of self-play wins rose from 0.6-0.7 to 0.77-0.81. The network was predicting its own games better because they had become more one-sided. My reading is that it has learned what 200-simulation self-play can teach. The lever my measurements point to is more simulations in self-play, since the network <a href="#x-search-scaling">keeps gaining from search</a>. I haven’t tested whether a larger network would help.</p>
+
+<p>Where the ceiling is interests me most. 5x5 is solved, so its ceiling is known; 7x7 is where the question gets interesting, and 9x9 is the standard game. I’d also like an estimate for 13x13 and larger, and to try to get a very small, clever model playing well on big boards. I think the ceiling is high even on 9x9: the branching factor is large, and walls can change the game so much late on that paths are hard to predict early. I’d guess the gap between perfect play and a well-trained network is large, and that getting close to perfect play on 9x9 would take an exceptionally complex model.</p>
+
+<h1 id="measuring-strength">Measuring strength</h1>
+
+<h2 id="early-measures">Early measures</h2>
+
+<p>Until Oct 2026 I measured strength by counting wins: bot against bot from Dec 2023, then the 100-game promotion gate from Nov 2024, then a 50-game gate with a significance test from Nov 2025. In Nov 2025 I also played three other people’s MCTS Quoridor programs myself (gorisanson’s, Borowski’s and MedeaMelana’s) and beat each of them on the first try. My notes from then say the project needed a better testing system.</p>
+
+<h2 id="anchor">The Evan bot as zero</h2>
+
+<p>Every rating here is Elo relative to the <a href="#evan-bot">Evan bot</a> on the same board, with the Evan bot at 0. It’s a coarse human anchor: one person, one board size, about five games. It uses 100 simulations on every board, so it’s a different strength on each. The site’s Normal level keeps its tree between moves, which makes it about 40 Elo stronger than the fresh-tree version the ladders use, so the figure the site shows for the model subtracts that.</p>
+
+<h2 id="yardstick">The yardstick</h2>
+
+<p>Each run checks itself every few generations against heuristic search, and that check saturates almost at once. On 7x7 it was saturated from about generation 10 (25 of 26 scores at 0.90 or above). On 9x9 the conv run, which starts from the heuristic bootstrap, scored 0.88 to 1.00 from gen 1 on, so the yardstick couldn’t rank generations 5 to 105, which the ladder spreads over about 390 Elo. It fails at the other end too: in the scaling pilot, a run from random weights lost every yardstick game through cycle 50 while gaining about 1,200 Elo.</p>
+
+<h2 id="ladder">The ladder</h2>
+
+<p>The ladder, from Oct 2026, plays pairs of games from the same opening with colours swapped, so the first-move edge cancels out, and fits Bradley-Terry ratings with 95% intervals. It plays each next pair where that narrows the ratings most per second, which saved 1.8-2.4x compute. Networks play at 25 simulations with a fresh tree each move. Two traps shaped how I use it: <a href="#openings">repeated openings</a> and <a href="#noise">run-to-run noise</a>.</p>
+
+<p>The final 9x9 ladders, in Nov 2026:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>network</th>
+      <th>Elo against the Evan bot</th>
+      <th>95% interval</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>gen 105</td>
+      <td>+443</td>
+      <td>+420 to +466</td>
+    </tr>
+    <tr>
+      <td>gen 905</td>
+      <td>+703</td>
+      <td>+673 to +739</td>
+    </tr>
+    <tr>
+      <td>gen 1,055</td>
+      <td>+784</td>
+      <td>+751 to +822</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Gens 950, 1,000 and 1,055 are tied, and I published 1,055 because it was the last checkpoint. Head to head over a 70-position opening book, gen 1,055 beat gen 105 392-0, with 28 draws.</p>
+
+<p>Each ladder fits its own field, so the same network reads a little differently on each. With 4,496 direct games against the Evan bot, the three final ladders put gen 105 at +403, +441 and +443 (the last is the one in the table). The site briefly showed a figure for gen 105 that was 115 to 155 Elo too high. It came from an earlier ladder, +558, where gen 105 had only 16 direct games against the Evan bot and got its rating mostly through a chain of other networks.</p>
+
+<h2 id="openings">Openings and repeated games</h2>
+
+<p>When rated, the agents are deterministic, so two games from the same position are the same game. Random openings are mostly walls: two random first moves on 9x9 are about 95% two walls. That compresses absolute levels: in one comparison at 32 simulations, gen 105 rated +452 with any-move openings and +610 with pawn-move openings. So ratings are only comparable within one ladder and one opening set. Pawn-only openings run out of variety instead: six pawn moves reach only 100 distinct positions on 9x9, and at one point I found that 14,016 games were only 2,260 distinct ones. Since then I bootstrap the intervals over distinct start positions; my earlier intervals were 1.3 to 1.7x too narrow.</p>
+
+<h2 id="noise">Run-to-run noise</h2>
+
+<p>Two identical training runs don’t end at the same strength. After a test on 7x7 in Oct 2026, I made it a rule that comparing training settings needs two runs per setting. In the Dec 2026 <a href="#x-scaling-study">scaling study</a>, five 9x9 runs that differed only in the seed ended up to 436 Elo apart after the same 12,000 games. That’s close to the size of the effect the study is trying to measure.</p>
+
+<h2 id="oracle">The oracle</h2>
+
+<p>The oracle uses a deep search of the same network as a judge. It asks how often the cheap move loses more than 0.2 of value compared with a 4,096- or 16,384-simulation search. At 25 simulations gen 105 blundered in 10.7% of positions, gen 905 in 6.6% and gen 1,055 in 3.8%, the same order as the ladder. It isn’t an Elo, and it can’t rank networks that are close together.</p>
+
+<h2 id="arena">Other programs and the arena</h2>
+
+<p>I have never played the bot against another engine. In Oct 2026 I decided not to download or run other people’s bots locally, and not to host a league or arena. The one outside comparison I plan is the claustrophobia.dev Bot Arena, which has been paused since Aug 2026 and takes entries only through its operator. I haven’t entered yet. I tried to <a href="#x-arena-equivalent">translate my ratings to the arena’s scale</a> through re-implemented reference bots, but it was inconclusive.</p>
+
+<p>I’m not that interested in outside comparisons right now and would rather keep developing internally. I haven’t found the peak strength, let alone anything close to perfect play, so there are more questions to answer before I put a bot out there. Loosely, I’d estimate that my best-trained networks are as good as or better than anything published.</p>
+
+<h1 id="experiments">Experiments</h1>
+
+<h2 id="x-transformer">Transformer over board tokens (Oct 2024)</h2>
+
+<p>A transformer encoder over the <a href="#enc-first">token sequence</a>, predicting the winner. My idea was that attention lets every square see every other, and a wall across the board can decide the game. By Dec 2024 I had written it off as a bad idea, but I never measured it, and the rest of my setup was poor at the time, so it may have been a fine idea held back by everything around it. I’d consider attention again. It’s dense, which gets expensive on very big boards, but every position can attend to every other, and a board is a natural fit for it.</p>
+
+<h2 id="x-fpu-collapse">The FPU collapse (Oct 2026)</h2>
+
+<p>After the <a href="#puct">PUCT rewrite</a>, player 1’s score in 9x9 self-play climbed to 0.86 by gen 13 and 0.91 by gen 25, and games shrank from 58 moves to 38. A losing side’s root had 64 visited moves, 42 of them with exactly one visit, against 8 for a winning side.</p>
+
+<p>I played 100 games each with the same gen-25 network:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>untried moves valued as</th>
+      <th>player 1 score</th>
+      <th>game length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>a draw</td>
+      <td>0.93</td>
+      <td>34 moves</td>
+    </tr>
+    <tr>
+      <td>the node mean minus 0.25</td>
+      <td>0.51</td>
+      <td>61 moves</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I chose the 0.25 from 0.1, 0.25 and 0.5 on 7x7; larger values missed a one-move win in 50 simulations. I retired every 9x9 run from before the fix.</p>
+
+<h2 id="x-gate">Dropping the promotion gate (Oct 2026)</h2>
+
+<p>Candidates were promoted about 30% of the time, and a 40-game gate promotes a candidate of equal strength with probability 0.32, so the gate was mostly deciding at random. (By then the gate was 40 games at 55%, not the 50 games at 52% of the <a href="#trainer-2025">2025 trainer</a>.) It also took about 40% of each cycle, and on 9x9 it made 22 promotions with no progress. It is off in every strong run.</p>
+
+<h2 id="x-bootstrap">Heuristic bootstrap (Oct 2026)</h2>
+
+<p>Training the first generation on heuristic-search games only works with many gradient steps; on 7x7 a short bootstrap barely helped. The 9x9 bootstraps over-fitted the value, with a training loss of 0.22 against 0.73 held out, so I added early stopping.</p>
+
+<h2 id="x-conv-vs-fc">Conv heads against fc heads (Oct 2026)</h2>
+
+<p>On 9x9 I trained a conv run with 10 planes and an fc run with 6 planes, about 11 hours each, and rated them on one ladder. Conv was about 200 Elo above fc at matched generations, and gen 105 against gen 112 was +224. That comparison mixes up the heads and the planes, so I ran a 7x7 experiment with two runs for each combination of head and planes. It isolated the head, and conv won clearly. The conv head also brings global pooling and the wall-count scaling with it, and I haven’t separated which part matters, or repeated the comparison on 9x9.</p>
+
+<h2 id="x-blocked-steps">Blocked steps instead of wall anchors (Dec 2026)</h2>
+
+<p>During the engine redesign I compared three ways of showing walls to the network on 9x9, three seeds each. All three reached the same policy loss on the same held-out games (1.923 to 1.925), so I kept the six planes.</p>
+
+<h2 id="x-replay-duplicates">Replay duplicates (Oct 2026)</h2>
+
+<p>At gen 105, 72.4% of the positions in the 9x9 conv run’s window were distinct. The repeats are almost all openings: 97% of positions in the first eight moves were repeats, while past move 30 about 85% were unique. About 30% of held-out positions also appeared in training. That made held-out policy loss look 0.11 better, but it didn’t flatter the value loss, because the repeated positions are openings with near coin-flip outcomes. Compared like for like, held-out value loss is 1.0 to 1.4x the training loss.</p>
+
+<h2 id="x-gumbel">Gumbel search at low budgets (Oct 2026)</h2>
+
+<p>I tested Gumbel root selection, implemented from DeepMind’s mctx code, as a cheaper search. It did worse at low budgets. With a 200-simulation PUCT search on 9x9 as the reference, 32 Gumbel simulations were farther from it than 32 PUCT simulations (total variation 0.243 against 0.140), and agreed with its move less often (0.59-0.64 against 0.82-0.87). I didn’t adopt it, and didn’t try training with it.</p>
+
+<h2 id="x-endgame-race">Exact endgame races (Oct 2026)</h2>
+
+<p>When both players are out of walls the game is a pure race, which an exact solver can settle in milliseconds. With search, the network gave away none of 1,560 won 9x9 races, and gen 1,055 later gave away 0 of 644. A solver wasn’t worth building at 9x9.</p>
+
+<h2 id="x-wall-count">Walls per board size (Oct 2026)</h2>
+
+<p>The official game gives each player 10 walls on 9x9, and other sizes need a rule. A first sweep with weak players, on boards up to 13x13, found that walls get almost all used up to about the official density on every board, and that games get relatively longer on bigger boards. Keeping 9x9’s game length per row would take about $N + 1$ walls above 9x9.</p>
+
+<p>A second sweep with strong players ran 7,200 games on 7x7 to 13x13. The network turned out to use fewer walls: on 9x9 it places 8.2 of its 10 and wins by racing. The sweep had only 9 distinct openings, which my first analysis treated as 40 or 100, so it was weaker evidence than it first looked, and it didn’t decide the rule. The rule I adopted in Oct 2026 was a judgement call (<a href="#house-rules">house rules</a>).</p>
+
+<h2 id="x-even-boards">Even board sizes (Oct 2026)</h2>
+
+<p>The engine runs unchanged on even boards, where the pawns start just right of centre. In Evan-bot self-play, player 1 scored 0.576 on 8x8, 10x10 and 12x12, against 0.472 on 7x7, 9x9 and 11x11 (95% intervals 0.540 to 0.612 and 0.436 to 0.509). Those games started after two random opening moves, almost all walls, so this is player 1’s score from there, not from the real start. Mirroring the start column changed nothing, so the difference comes from the board’s parity, not from which side of centre the pawns start on.</p>
+
+<h2 id="x-heuristic-budget">Heuristic search budget (Oct 2026)</h2>
+
+<p>On 9x9 the heuristic gains about 17 Elo per doubling of simulations from 25 to 3,200 (95% interval 6 to 28). Past 100 simulations the gain is somewhere between nothing and about 30 per doubling, so a small gain is likely but not established.</p>
+
+<p>This also explained a puzzle from the app, where 800 simulations beat the Evan bot and 1,000 lost. The app opened with two random pawn moves, which give only 9 openings on 9x9, and the bots are deterministic.</p>
+
+<h2 id="x-trained-vs-heuristic">Network against heuristic at equal time (Oct 2026)</h2>
+
+<p>A heuristic simulation is about 30 times cheaper, so 200 network simulations take about as long as 6,400 heuristic ones. An early 9x9 conv network at 200 simulations scored 57-3, 58-2 and 57-3 against the heuristic at 200, 1,600 and 6,400.</p>
+
+<h2 id="x-rust">Rust, how much and where (Oct 2026)</h2>
+
+<p>Kernel for kernel, Rust was only 1.6 to 2.5x faster than Numba, and a single wall check called from Python was actually slower (0.7x). With a stub network, the whole search loop was 5.8 to 6.6x faster on 9x9, so I decided to port the tree. With the real network, CUDA graphs and overlap, self-play reached 7.1x. A short training comparison on 7x7 learned the same at a fraction of the cycle time.</p>
+
+<h2 id="x-search-scaling">Search scaling of the final network (Nov 2026)</h2>
+
+<p>I played gen 1,055 against itself at different budgets on 9x9, with two sets of openings. From random two-move openings, each doubling from 64 simulations up was worth about +100 to +125 Elo (+113 from 512 to 1,024, +103 from 1,024 to 2,048). From the 70-position opening book the gain is smaller and noisier, about +60 to +80 per doubling at the top. Neither set shows the gain clearly tailing off by 2,048, though a slow decay isn’t ruled out.</p>
+
+<p>On the book, 4,096 simulations beat 25 by +467, about +63 per doubling, and the 25-simulation side never won a pair. 400 simulations instead of 25 is worth +242 there, at about 16 times the time per move.</p>
+
+<h2 id="x-lr-drop">Dropping the learning rate (Nov 2026)</h2>
+
+<p>I forked the run at gen 905 and cut the learning rate from 0.01 to 0.001, with nothing else changed. It gained +71 by gen 950, then +4, within noise, over the last 105 generations. A one-time jump and then flat is what removing SGD noise gives, so I read the run as limited by its self-play data rather than its learning rate.</p>
+
+<h2 id="x-arena-equivalent">Arena-equivalent ratings (Oct 2026)</h2>
+
+<p>I re-implemented the arena’s reference bots, a greedy racer and minimax at depths 2 and 4, and rated them against mine on 9x9. Their offsets to the arena scale disagreed, from +944 to +1,402, and my depth-4 minimax didn’t even beat my depth-2. The most I can say is that the Evan bot is around 1,000 on the arena scale, give or take a couple of hundred. The networks would be extrapolated far past the highest anchor, so I don’t quote an arena rating for the bot.</p>
+
+<h2 id="x-scaling-study">The scaling study (Dec 2026, running)</h2>
+
+<p>Andy Jones’s <em>Scaling Scaling Laws with Board Games</em> found that in Hex, strength rises about 500 Elo per tenfold increase in training compute, on every board size. I want to know whether Quoridor behaves the same. It might not: walls reshape the board, there is no perfect player to measure against, and games can loop.</p>
+
+<p>The study trains five conv networks, from 8 channels by 2 blocks (9,000 parameters) to 128 by 8 (2.5 million), on boards from 7x7 to 11x11. All of them use the six basic planes, start from random weights and search with 64 simulations. Compute is counted in FLOPs and simulations, never in time.</p>
+
+<p>Findings so far, all on 9x9 unless stated:</p>
+
+<ul>
+  <li><strong>Loops.</strong> In the pilot, half of 9x9 self-play at 64 simulations ended in repetition draws, many of them mistakes, like a player 3 steps from the goal shuffling against an opponent 18 away. With <a href="#repetition-search">repetition in the search</a>, draws in cycles 41-60 averaged 9% over five seeds instead of 38%, and the median final network was about 1,700 Elo stronger. One seed still drew 21%.</li>
+  <li><strong>A penalty for repeating</strong> cost 75 to 655 Elo in all five seeds, so it stays off. On 11x11 the smallest network drew every game for its last 80 cycles; a penalty got it out of the loops, but it had still learned little.</li>
+  <li><strong>Seeds matter.</strong> Runs that differ only in the seed end up <a href="#noise">far apart</a>.</li>
+  <li><strong>Network size barely changes self-play speed.</strong> 300 times the FLOPs changes it by less than 1.6x, because the tree search is the bottleneck.</li>
+  <li><strong>A 60-cycle calibration</strong> (12,000 games). The 32x4 network clearly beat the 8x2, but the 128x8, at 24 times the compute, was no better than the 32x4 yet, while still rising. The go/no-go test I set in advance came out ambiguous, so I count it as undecided.</li>
+</ul>
+
+<p>The main runs are next. I want a more robust sense of how the game scales and how models scale against it: where strength plateaus, how much capacity a network needs, and Elo against compute. I no longer have the resources to just train a large number of models, so I need to be sure of a direction before I spend compute on it.</p>
+
+<h1 id="the-game-itself">The game itself</h1>
+
+<h2 id="house-rules">House rules</h2>
+
+<p>Every game the project plays uses one written ruleset: <a href="#rules">standard Quoridor</a> plus these, all decided in Oct 2026:</p>
+
+<ul>
+  <li><strong>Diagonal jumps</strong> only when the straight jump is blocked by a wall or the edge. The engine has enforced this strictly since the <a href="#validation">validation fix</a>.</li>
+  <li><strong>Threefold repetition is a draw</strong>, counting the start position. Loops really happen: in heuristic self-play on small boards a few games shuffled forever, because whichever player stopped shuffling got walled in. They were rare, but common enough to need a rule.</li>
+  <li><strong>A move cap.</strong> A game that reaches $\lceil 2.5N^2 \rceil$ moves (203 on 9x9) is a draw. Every decided game in the wall-count sweep ended within $1.72N^2$, and 99.9% of 18,000 9x9 self-play games within $1.8N^2$. It replaced earlier limits of 100 moves, $1.2N^2$ and $4N^2$, and before Oct 2026 a game at the limit was scored by a path race instead of a draw.</li>
+  <li><strong>Notation.</strong> A pawn move is its destination (<code class="language-plaintext highlighter-rouge">e2</code>), a wall its centre intersection plus <code class="language-plaintext highlighter-rouge">h</code> or <code class="language-plaintext highlighter-rouge">v</code> (<code class="language-plaintext highlighter-rouge">d4h</code>).</li>
+</ul>
+
+<p>It’s hard to know what a good wall count is for non-standard boards. 9x9 gives each player 10 walls; larger boards could scale walls with the side length, with the area, or barely at all, and each has an argument for it. Choosing the rule was its own <a href="#x-wall-count">study</a>. Walls per player have had five formulas:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>when</th>
+      <th>rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dec 2023</td>
+      <td>10, 9x9 only</td>
+    </tr>
+    <tr>
+      <td>2024 (C++)</td>
+      <td>10 on 9x9, else $N^2/4 - 1.5N + 3.25$</td>
+    </tr>
+    <tr>
+      <td>Oct 2024 to Oct 2026</td>
+      <td>10 on 9x9, else a cubic fit (briefly a quadratic in mid-2025)</td>
+    </tr>
+    <tr>
+      <td>since Oct 2026</td>
+      <td>$\operatorname{round}(5N(N-1)/36)$ up to 9x9, $N + 1$ above</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The current rule gives 3, 6, 10, 12 and 14 walls on 5x5 to 13x13, where the cubic gave 16 on 11x11 and 26 on 13x13.</p>
+
+<h2 id="board-sizes">Board sizes</h2>
+
+<p>The site plays 5x5, 7x7, 9x9, 11x11 and 13x13 (13x13 since Nov 2026), all with one network trained only on 9x9. The <a href="#architectures">conv heads</a> make that possible. Against the Evan bot, gen 1,055 scored 0.984 and 1.000 on 11x11 at 25 and 100 simulations, and 0.875 and 0.953 on 13x13, though over only 32 pairs each.</p>
+
+<ul>
+  <li><strong>Small boards.</strong> 5x5 is solved (Grant Slatton’s exact solutions: with up to 4 walls each the second player wins), so it is never used to evaluate anything. 7x7 is the smallest board that isn’t solved, so it’s a fine test case and a few experiments draw conclusions from it, but I mostly use it to check tools. Normal Quoridor is 9x9, and the questions I care about, like how strong a player can get, are on 9x9 and up.</li>
+  <li><strong>9x9.</strong> In the network’s own play player 1 has a big edge: player 1 wins 0.77-0.81 of late self-play games, and the raw value of the start is +0.65 for player 1. How big the edge is under strong play is unknown. One very deep search of the start drifts toward 0 (-0.03 at 262,144 simulations), and the heuristic bot’s 0.472 for player 1 on odd boards starts from random walls, not the real start.</li>
+  <li><strong>Even boards</strong> have no middle column, and in the heuristic bot’s play <a href="#x-even-boards">player 1 does better on them</a> than on odd boards. The site offers odd sizes only.</li>
+  <li><strong>Larger boards</strong> make relatively longer games, with more moves per row of board.</li>
+</ul>
+
+<p>From playing, small boards are very limited in what can happen. Very big boards branch more, but may not be fundamentally different from a 9x9 middlegame. I suspect even and odd sizes differ too: with the players starting in different columns, and the jump changing the parity of moves, even and odd boards may be almost separate games, with different optimal strategies. I’m working on solving 6x6 exactly to find out whether perfect play favours player 1 or player 2 there, and I suspect even boards favour the opposite player from odd ones. If so, that matters for the <a href="#mover-view">network’s input</a>.</p>
+
+<h2 id="blunders">Where the bot blunders</h2>
+
+<p>Compared with a <a href="#oracle">deep search of itself</a>, the 25-simulation move differs in 18% of positions and loses more than 0.2 of value in about 3-4%. The errors are in the wall fights, moves 4 to 30, where 8% of moves are blunders, and they vanish after move 45. Most blunders that survive even 400 simulations come from the network giving the right wall a prior below 2%, so the search never really considers it. It plays the pure races at the end <a href="#x-endgame-race">perfectly</a>.</p>
+
+<p>Other ways the bots have gone wrong:</p>
+
+<ul>
+  <li>In Dec 2024 the network got skittish when the two shortest paths crossed and stopped moving forward.</li>
+  <li>Leading players shuffled into repetition draws before the search <a href="#repetition-search">knew about them</a>.</li>
+  <li>The heuristic bots at long searches sometimes stepped sideways or back for nothing, because their value ignores walls in hand. On the site they never take a pawn step that does not shorten their path when one that does is legal.</li>
+  <li>Without varied moves the bots are deterministic, so a person who beats one once can repeat the win.</li>
+</ul>
+
+<p>The basic heuristic bot blunders by not seeing deep into the late game. It commits to what is, for it, the shortest path, and walks into a corner or a corridor that I can see I’ll be able to close off later. It doesn’t happen every game, but it feels obvious to me and invisible to it. The neural-network bots are a different story: practically all of the ones I’ve trained wipe the floor with me. What makes me throw my hands up is the moment I realise I’m completely screwed.</p>
+
+<h1 id="timeline">Timeline</h1>
+
+<h2 id="t-2023-12">Dec 2023: the first week</h2>
+
+<p>The <a href="#scaffold">first commit</a> built on a student project and a course referee. Within the week came rules for any board size and jumps, a shortest-path heuristic that was already better than me, and the <a href="#wall-legality">legal-wall cache</a>. The scaffold’s MCTS and expectimax bots were deleted and the <a href="#early-bots">path-search bot</a> named.</p>
+
+<h2 id="t-2024-01">Jan 2024: C++</h2>
+
+<p>I <a href="#detours">scrapped Python for C++</a>: a port in a new repo, then minimax and A* in C++.</p>
+
+<h2 id="t-2024-06">Jun 2024: back to Python</h2>
+
+<p>The C++ repo got a GUI and game logging, I briefly tried Julia, and then the C++ repo ended with the decision to <a href="#self-play-turn">learn from self-play</a>. Back in Python I reworked the engine for speed and trained the <a href="#early-nets">first PyTorch CNN</a> on logged games.</p>
+
+<h2 id="t-2024-10">Oct 2024: the transformer</h2>
+
+<p>A <a href="#x-transformer">transformer</a> over board tokens, and a first network-driven bot.</p>
+
+<h2 id="t-2024-11">Nov 2024: AlphaDumb</h2>
+
+<p><a href="#alphadumb">AlphaDumb</a>, with the six-plane <a href="#mover-view">mover’s view</a>, the <a href="#action-space">move encoding</a> of 12 pawn moves plus walls, a ResNet and MCTS. Rollouts were dropped, the search went multi-threaded, and the first <a href="#flip-bugs">flip bug</a> came in.</p>
+
+<h2 id="t-2024-12">Dec 2024: not Go</h2>
+
+<p>A first try at Numba failed, and my notes sum up the year’s results as terrible.</p>
+
+<h2 id="t-2025-06">Jun 2025: Numba</h2>
+
+<p>The <a href="#numba">Numba engine</a>, with shared search buffers and the first benchmarks. Minimax was removed, a new <a href="#flip-bugs">flip bug</a> got into the encoder, and the <a href="#wall-legality">symmetric search</a> was tried and dropped.</p>
+
+<h2 id="t-2025-07">Jul 2025: first AI-assisted refactors</h2>
+
+<p>My first refactors with Claude: the files restructured, the source cleaned up, and fast-math in Numba.</p>
+
+<h2 id="t-2025-11">Nov 2025: rework</h2>
+
+<p><a href="#search-2025">Position hashing and noise in the search</a>, a <a href="#trainer-2025">bigger network and a replay buffer</a>, and, unnoticed, the double rotation of player 2’s walls. I also beat <a href="#early-measures">three other people’s bots</a> by hand and wrote notes on the branching factor and on rethinking the search agent.</p>
+
+<h2 id="t-2026-04">Apr 2026: restructure</h2>
+
+<p>After four months without a commit: lint, a training command line, engine benchmarks and a roadmap, in 19 commits over three days.</p>
+
+<h2 id="t-2026-10">Oct 2026: the audit to Rust</h2>
+
+<p><strong>The audit.</strong> The <a href="#audit">audit</a> fixed the double rotation, made the engine <a href="#validation">validate every action</a> and replaced the search with <a href="#puct">standard PUCT</a>.</p>
+
+<p><strong>Speed and the first big runs.</strong> The busiest stretch of the project. The engine got <a href="#numba">faster</a>, self-play got a <a href="#search-speed">batched search</a> and the <a href="#evan-bot">heuristic evaluator</a>, and training got <a href="#mirror">mirroring</a>, <a href="#path-planes">path planes</a> and conv heads. I hit and fixed the <a href="#x-fpu-collapse">FPU collapse</a>, dropped the <a href="#x-gate">promotion gate</a> and ran the first <a href="#x-wall-count">wall-count sweep</a>. The two 9x9 runs that led to the <a href="#lineage">published model</a> started in this stretch.</p>
+
+<p><strong>House rules, the ladder and the public site.</strong> The <a href="#house-rules">move cap</a>, the <a href="#evan-bot">Evan bot</a>, the <a href="#ladder">ladder</a> and the site’s <a href="#ts-port">TypeScript port</a>.</p>
+
+<p><strong>The first published model.</strong> Gen 105 went on the site, and <a href="#x-conv-vs-fc">conv with 10 planes</a> became the default. I settled the wall count and tried <a href="#x-even-boards">even boards</a>.</p>
+
+<p><strong>Rust.</strong> After <a href="#x-rust">measuring where it would help</a>, I merged the <a href="#rust-port">Rust port</a>.</p>
+
+<h2 id="t-2026-11">Nov 2026: the long run and the pause</h2>
+
+<p>Rust became the only self-play engine. The run continued to gen 905 and then, with a <a href="#x-lr-drop">lower learning rate</a>, to 1,055. The <a href="#ladder">final ladders</a>, the <a href="#x-search-scaling">search-scaling</a> test and the <a href="#oracle">oracle</a> followed, and <code class="language-plaintext highlighter-rouge">convolutional-v2</code> replaced gen 105 on the site. Then I <a href="#status">parked it</a>.</p>
+
+<h2 id="t-2026-12">Dec 2026: the scaling study and a new engine</h2>
+
+<p>I designed and piloted the <a href="#x-scaling-study">scaling study</a>. The <a href="#rust-engine">engine from scratch</a>, with <a href="#repetition-search">repetition in the search</a>, replaced the port and the Numba engine for development, and I ran the <a href="#x-blocked-steps">blocked-steps test</a> and the calibration runs. The study is still running.</p>
+
+      <h1 id="play">Play it</h1>
+      <div class="play">
+        <div class="play-bar">
+          <span>Quoridor, running live</span>
+          <a href="https://evanbell.site/quoridor/" target="_blank" rel="noopener">Open full screen ↗</a>
+        </div>
+        <iframe class="play-frame" data-src="https://evanbell.site/quoridor/" title="Quoridor" loading="lazy" allow="fullscreen; clipboard-write"></iframe>
+      </div>
+    </div>
+  </div>
+</article>
+<script src="/assets/js/project.js?v=1797676143"></script>
+</main>
+
+    <script>
+      document.querySelector('.theme-toggle').addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        // Remember only a choice that differs from the system, so switching back follows it again.
+        if (next === system) localStorage.removeItem('theme-choice');
+        else localStorage.setItem('theme-choice', next);
+      });
+    </script>
+  </body>
+</html>

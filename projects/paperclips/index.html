@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solving Universal Paperclips - evanbell.site</title>
+    <meta name="description" content="A bot that finishes the game in 1:41:00, and 27 experiments to get there." />
+    <script>
+      // Set the theme before the page paints, so dark mode never flashes white.
+      (function () {
+        // Follow the system setting unless the visitor picked the other theme with the toggle;
+        // dark when the browser states no preference.
+        var saved = localStorage.getItem('theme-choice');
+        var light = window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.dataset.theme = saved || (light ? 'light' : 'dark');
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+        },
+        svg: { fontCache: 'global' },
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner wide">
+        <a class="site-home" href="/">Projects</a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/about/">About</a>
+          <button class="theme-toggle" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-content"><article class="project wide">
+  <header class="project-head">
+    <ul class="project-tags"><li>games</li><li>optimisation</li><li>simulation</li>
+    </ul>
+    <div class="project-title-row">
+      <h1 class="project-title" data-edit-field="title">Solving Universal Paperclips</h1>
+    </div>
+    <p class="project-blurb-lead" data-edit-field="blurb">A bot that finishes the game in 1:41:00, and 27 experiments to get there.</p>
+    <dl class="project-facts">
+      <div><dt>Started</dt><dd>Dec 2026</dd></div>
+      <div class="fact-wide"><dt>Last update</dt><dd>Dec 2026<span class="fact-note"> · Wrapped up: 1:41:00 under human rules, 1:26:30 under bot rules, with the full write-up.</span></dd></div>
+      <div><dt>Length</dt><dd>26 min read</dd></div>
+    </dl>
+    <details class="changelog">
+      <summary>Changelog <span class="changelog-count">2 entries</span></summary>
+      <ol>
+        <li>
+          <time class="changelog-date" datetime="2026-12-15">Dec 2026</time>
+          <span class="changelog-note">Wrapped up: 1:41:00 under human rules, 1:26:30 under bot rules, with the full write-up.</span>
+        </li>
+        <li>
+          <time class="changelog-date" datetime="2026-12-09">Dec 2026</time>
+          <span class="changelog-note">Started: the real game running headless as the reference.</span>
+        </li>
+      </ol>
+    </details>
+    <aside class="why" aria-label="Why I made this">
+      <p class="section-label">Why I made this</p>
+      <div data-edit-field="why"><p>At lunch, a coworker was playing a game on his phone. When I asked what it was, he brought up <a href="https://www.google.com/search?q=incremental+idle+games">incremental/idle games</a>. I knew the genre because I had played one on mobile, <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist</a>. He recommended I check out <a href="https://www.decisionproblem.com/paperclips/">Universal Paperclips</a> and told me there were fun surprises in it. Paraphrasing him: “You start out making paperclips, and you end up doing so much more.” It only takes about 3 hours, according to him, so I gave it a run that day.</p>
+
+<p>To avoid spoiling the game (which I did find very fun), I won’t say where or how I failed, but I did not finish a successful run, and I did spend about 2.5 hours playing. The game involves a lot of decision-making, and I felt I had made poor decisions, so I vowed to figure out (or try to figure out) strategies for beating it.</p>
+</div>
+    </aside>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Solving Universal Paperclips" hidden></div>
+
+  <div class="project-body">
+    <nav class="toc" aria-label="On this tab" hidden></nav>
+    <div class="project-content prose">
+      <h1 id="how-it-works">How it works</h1>
+
+<h2 id="question">The question</h2>
+
+<p class="note"><strong>SPOILERS.</strong> This page describes the whole game in detail, down to quirks of how it is coded. If you’d rather play it fresh first, <a href="https://www.decisionproblem.com/paperclips/index2.html">play Universal Paperclips</a> and come back.</p>
+
+<p><a href="https://www.decisionproblem.com/paperclips/index2.html">Universal Paperclips</a> is a browser game by Frank Lantz. You start by making paperclips one click at a time and end by turning the universe into them. My question was narrow: from a fresh save, what is the fewest game ticks to the game’s own “Universal Paperclips achieved”, averaged over the game’s random draws, for a player with one pair of hands?</p>
+
+<p><img src="/assets/img/projects/paperclips.png" alt="Universal Paperclips: a white box of paperclips." />
+<em>Title art from <a href="https://www.decisionproblem.com/paperclips/">decisionproblem.com</a>.</em></p>
+
+<p>I worked on it for a week in Dec 2026 and came away with two <a href="#headline">results</a>: a bot that finishes in 1:41:00 under rules a person could follow, and a floor of 0:49:02 that I proved no play can beat on average.</p>
+
+<h2 id="objective">Ticks and seeds</h2>
+
+<p>The game runs on its own clock. A tick is 10 ms of game time, so a minute is 6,000 ticks and an hour is 360,000. I measure everything in ticks, never in wall-clock time or clips.</p>
+
+<p>The game is also random: the investment engine, the tournaments and the battles in space all draw random numbers. So I score a strategy by its mean over many seeds, usually 256, and when I compare two versions of the bot, both play the same seeds. A minus sign means faster, and ± is one standard error.</p>
+
+<h2 id="rules">Human rules and bot rules</h2>
+
+<p>A bot that clicks a thousand times a second would win by clicking alone, so every game is played through a model of one person’s hand, measured on my own clicking (<a href="#e2">E2</a>). A held key repeats every 32 ms. Moving to another button costs 529 ms, and the key repeats again 513 ms after that. Breaking off a held button to run an errand costs about 1.6 seconds.</p>
+
+<p>There are two rule sets:</p>
+
+<ul>
+  <li><strong>Bot rules.</strong> The same hand, but the bot knows the game’s exact state and times every click exactly.</li>
+  <li><strong>Human rules</strong>, which give the headline. The bot sees only what the page shows. Every click lands 300 ms after the bot decides on it, give or take up to 100 ms, and each setting changes at most once every 3 seconds.</li>
+</ul>
+
+<p>Under both, the bot stops making clips by hand once computing unlocks. Without that rule, the best play would be to hold Make Paperclip through every wait in the game. I measured what the human rules cost in <a href="#e14">E14</a>, and that choice moved the headline more than any strategy did.</p>
+
+<h2 id="simulator">The simulator</h2>
+
+<p>Playing thousands of whole games needed a copy of the game that was both fast and exact, so I built two engines:</p>
+
+<ul>
+  <li><strong>The oracle</strong> is the game’s own scripts, run unmodified in Node with a stub page, a virtual clock and a seeded random source. It is the ground truth, but a game takes 4 to 17 minutes.</li>
+  <li><strong>The simulator</strong> is a separate implementation of the rules, with no page and no timers. A game takes 4 to 8 seconds.</li>
+</ul>
+
+<p>Given the same seed and actions, the simulator has to match the oracle on every field and every random draw, on every tick. It does, through whole games. To find out whether the tests would catch a mistake, separate Claude review agents planted deliberate bugs. After every late change I replayed one seed on both engines, and the timelines were identical.</p>
+
+<p class="note">Two things surprised me while building it: the game draws about 3,200 random numbers while it loads, and timers due in the same millisecond run in the order they were created.</p>
+
+<h2 id="stages">The three stages</h2>
+
+<ol>
+  <li><strong>Business.</strong> Sell clips and buy wire and machines. Then come computing (processors and memory, which earn operations and creativity), projects, trust, an investment engine, and tournaments that earn yomi. The stage ends when the HypnoDrones are released.</li>
+  <li><strong>Earth.</strong> Solar farms, factories and drones turn the planet into clips. A swarm of drones pays gifts of processors and memory, and a slider trades those gifts against the swarm’s work. The stage ends when Space Exploration is bought.</li>
+  <li><strong>Space.</strong> Self-replicating probes, each built to a design of points spent on speed, exploring, replication, combat and so on. Drifters fight the probes. The stage ends at “Universal Paperclips achieved”.</li>
+</ol>
+
+<p>The game has many currencies, but at any moment only one or two are holding it back. The next three tables are the shortest version of what I learned: for each stretch of the game, what the bot waits for under human rules and how it plays because of that. The ticks are means of 128 games of the bot one step before the final one.</p>
+
+<h2 id="stage-1">Stage 1: business</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stretch</th>
+      <th>Ends near tick</th>
+      <th>Waits for</th>
+      <th>So the bot</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>To Strategic Modeling</td>
+      <td>112,000</td>
+      <td>Processor time: each tick earns operations or creativity, never both</td>
+      <td>Buys only what brings the first photonic chip and the first tournament; six processors, memory 10 (<a href="#e16">E16</a>)</td>
+    </tr>
+    <tr>
+      <td>To Coherent Extrapolated Volition</td>
+      <td>161,000</td>
+      <td>Memory, then 500 creativity</td>
+      <td>Buys memory first after the seventh processor (<a href="#e20">E20</a>)</td>
+    </tr>
+    <tr>
+      <td>To Global Warming, the last big trust project</td>
+      <td>181,000</td>
+      <td>Yomi, then 50,000 operations</td>
+      <td>Runs tournaments without a pause, four engine levels first (<a href="#e17">E17</a>, <a href="#e22">E22</a>)</td>
+    </tr>
+    <tr>
+      <td>To Hostile Takeover and Full Monopoly</td>
+      <td>221,000 and 263,000</td>
+      <td>The engine’s growth</td>
+      <td>Buys at medium risk, holds at high; spends on production only as a share of wealth (<a href="#e12">E12</a>)</td>
+    </tr>
+    <tr>
+      <td>To the release</td>
+      <td>332,000</td>
+      <td>Money for ten tokens, in eight games of ten</td>
+      <td>Keeps its yomi; collects once the engine covers all the tokens (<a href="#e5">E5</a>, <a href="#e9">E9</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="stage-2">Stage 2: Earth</h2>
+
+<p>Ticks counted from the release.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stretch</th>
+      <th>Ends near tick</th>
+      <th>Waits for</th>
+      <th>So the bot</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>To Momentum</td>
+      <td>11,900</td>
+      <td>Clips</td>
+      <td>Builds 30 solar farms, with the creativity kept for Momentum (<a href="#e8">E8</a>)</td>
+    </tr>
+    <tr>
+      <td>To alignment</td>
+      <td>57,400</td>
+      <td>Clips, then memory from gifts</td>
+      <td>Sets the slider three quarters towards gifts and spends gifts at once (<a href="#e6">E6</a>)</td>
+    </tr>
+    <tr>
+      <td>To Supply Chain</td>
+      <td>66,100</td>
+      <td>1e21 clips</td>
+      <td>Stops at 54 factories and saves (<a href="#e23">E23</a>)</td>
+    </tr>
+    <tr>
+      <td>To Space Exploration</td>
+      <td>99,800</td>
+      <td>The factories alone</td>
+      <td>Buys factories in runs, 400,000 drones, processors first from alignment on (<a href="#e19">E19</a>, <a href="#e23">E23</a>, <a href="#e24">E24</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="stage-3">Stage 3: space</h2>
+
+<p>Ticks counted from Space Exploration.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stretch</th>
+      <th>Ends near tick</th>
+      <th>Waits for</th>
+      <th>So the bot</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>To a thousand probes</td>
+      <td>2,300</td>
+      <td>The hand</td>
+      <td>Holds Launch Probe</td>
+    </tr>
+    <tr>
+      <td>To probe trust 20</td>
+      <td>102,000</td>
+      <td>Yomi; battles take two fifths of the growth in the middle</td>
+      <td>Fights two ways, before and after The OODA Loop, and holds battles open (<a href="#e7">E7</a>, <a href="#e24">E24</a>)</td>
+    </tr>
+    <tr>
+      <td>To max trust 30</td>
+      <td>154,000</td>
+      <td>Creativity</td>
+      <td>Sets the slider at 199, sends gifts to processors, keeps a fresh swarm (<a href="#e24">E24</a>)</td>
+    </tr>
+    <tr>
+      <td>To the end</td>
+      <td>174,000</td>
+      <td>Yomi again</td>
+      <td>Buys trust as it is affordable, then one burst of exploration (<a href="#e7">E7</a>, <a href="#e21">E21</a>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="five-facts">Five facts that explain most of it</h2>
+
+<ol>
+  <li><strong>Yomi and creativity carry across stages.</strong> Both are earned over time, so a stage that ends sooner hands the next one less. A tick saved at the end of a stage was worth only a quarter to a half of a tick at the end of the game, so every change has to be judged on the whole game.</li>
+  <li><strong>What a resource is worth depends on what the rest of the bot is short of.</strong> A yomi on arrival in space was worth 0.59 ticks to the first combined bot and 0.26 to the last ones. Past 350,000 yomi, the price of probe trust 20, it is worth nothing.</li>
+  <li><strong>The player’s one hand is a resource.</strong> My largest early gains in stage 2 came from buying drones in batches, which left the hand free (<a href="#e6">E6</a>).</li>
+  <li><strong>Growth stages reduce to one rate.</strong> In space, that is replication minus losses to hazards, drift and battles. Moving two design points from exploring and speed to replication was worth three minutes (<a href="#e21">E21</a>).</li>
+  <li><strong>Most of the luck is the investment engine’s, in stage 1</strong>, and the page shows it too late to act on (<a href="#e25">E25</a>).</li>
+</ol>
+
+<h1 id="results">Results</h1>
+
+<h2 id="headline">The headline</h2>
+
+<p>Means over seeds 1 to 256. The first bot is over seeds 1 to 128, of which it finished 127, under an earlier rule for hand-made clips.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Whole game</th>
+      <th>Stage 1, business</th>
+      <th>Stage 2, Earth</th>
+      <th>Stage 3, space</th>
+      <th>Spread (SD)</th>
+      <th>Best and worst of 256</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First scripted bot, bot rules</td>
+      <td>1,193,716 (3:18:57)</td>
+      <td>552,132</td>
+      <td>212,483</td>
+      <td>429,101</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><strong>Final bot, human rules</strong></td>
+      <td><strong>606,054 (1:41:00)</strong></td>
+      <td>337,434</td>
+      <td>99,923</td>
+      <td>168,697</td>
+      <td>13,050</td>
+      <td>576,669 and 663,172</td>
+    </tr>
+    <tr>
+      <td>Final bot, bot rules</td>
+      <td>519,022 (1:26:30)</td>
+      <td>317,932</td>
+      <td>91,798</td>
+      <td>109,292</td>
+      <td>17,454</td>
+      <td>479,205 and 581,586</td>
+    </tr>
+    <tr>
+      <td>Proven floor, on average</td>
+      <td>294,214 (0:49:02)</td>
+      <td>162,021</td>
+      <td>65,739</td>
+      <td>76,753 from the bot’s hand-over</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Every game of the final bot finishes. The numbers hold on fresh seeds that played no part in choosing the strategy: seeds 257 to 512 give 606,343 (human rules) and 518,855 (bot rules), and seeds 40001 to 40256 give 605,530 and 518,404.</p>
+
+<p>For scale, the fastest human run on <a href="https://www.speedrun.com/upc">speedrun.com</a> is 1:33:46 real time (1:33:42 in-game, Christopho, 2026), and the fastest in-game time there is 1:31:16. Both runs could make clips by hand all game. My 1:41:00 is an average of game time over 256 seeds, while theirs are single runs.</p>
+
+<p class="note">This is the best play I found. I have not proven it optimal.</p>
+
+<h2 id="gap">How close to the best possible</h2>
+
+<p>The best possible average lies between the floor and the bot: under human rules, between 294,214 and 606,054 ticks. So the bot is within a factor of 2.1 of it, or 1.8 under bot rules. Much of that gap is the floor being generous (<a href="#e27">E27</a>), but I don’t know how much. One unfinished idea of mine looks about two minutes faster (<a href="#e26">E26</a>).</p>
+
+<h2 id="progress">How it got there</h2>
+
+<p>Whole-game means after each adopted step, over seeds 1 to 256 (the first four rows over 1 to 128, where the first bot finished 127). Human rules only existed from the fifth step on.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Human rules</th>
+      <th>Bot rules</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First scripted bot (<a href="#e3">E3</a>)</td>
+      <td> </td>
+      <td>1,193,716</td>
+    </tr>
+    <tr>
+      <td>Three stage strategies combined (<a href="#e8">E8</a>)</td>
+      <td> </td>
+      <td>798,804</td>
+    </tr>
+    <tr>
+      <td>Hand-overs: keep yomi for space (<a href="#e9">E9</a>)</td>
+      <td> </td>
+      <td>770,982</td>
+    </tr>
+    <tr>
+      <td>The strategy path first, tokens six at a time, the second space pass (<a href="#e5">E5</a>, <a href="#e7">E7</a>)</td>
+      <td> </td>
+      <td>721,782</td>
+    </tr>
+    <tr>
+      <td>Buy at medium and hold at high; hold battles open; the gift quirk (<a href="#e12">E12</a>, <a href="#e7">E7</a>, <a href="#e13">E13</a>)</td>
+      <td>721,251</td>
+      <td>600,960</td>
+    </tr>
+    <tr>
+      <td>Re-tune under human rules, gifts in counted runs (<a href="#e15">E15</a>)</td>
+      <td>702,364</td>
+      <td>597,401</td>
+    </tr>
+    <tr>
+      <td>The searched opening (<a href="#e16">E16</a>)</td>
+      <td>686,572</td>
+      <td>583,702</td>
+    </tr>
+    <tr>
+      <td>Stage 1’s money phase (<a href="#e17">E17</a>)</td>
+      <td>670,046</td>
+      <td>569,875</td>
+    </tr>
+    <tr>
+      <td>Click timing error switched on (<a href="#e14">E14</a>)</td>
+      <td>674,693</td>
+      <td>569,875</td>
+    </tr>
+    <tr>
+      <td>A new end of stage 2 (<a href="#e19">E19</a>)</td>
+      <td>667,428</td>
+      <td>567,439</td>
+    </tr>
+    <tr>
+      <td>The middle of stage 1 (<a href="#e20">E20</a>)</td>
+      <td>656,283</td>
+      <td>564,255</td>
+    </tr>
+    <tr>
+      <td>Exploring in pulses (<a href="#e21">E21</a>)</td>
+      <td>635,937</td>
+      <td>555,844</td>
+    </tr>
+    <tr>
+      <td>Yomi: the pick, the order of clicks (<a href="#e22">E22</a>)</td>
+      <td>633,552</td>
+      <td>554,633</td>
+    </tr>
+    <tr>
+      <td>Stage 2 as one plan (<a href="#e23">E23</a>)</td>
+      <td>617,541</td>
+      <td>524,155</td>
+    </tr>
+    <tr>
+      <td>Stage 3 as one plan (<a href="#e24">E24</a>)</td>
+      <td>607,619</td>
+      <td>521,486</td>
+    </tr>
+    <tr>
+      <td><strong>One engine cap for every game</strong> (<a href="#e25">E25</a>)</td>
+      <td><strong>606,054</strong></td>
+      <td><strong>519,022</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="worth">What things are worth</h2>
+
+<p>To see what the bot was short of, I took 64 games of the bot one step before the final one, under human rules, and added resources by hand.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Added</th>
+      <th>Effect on the whole game</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>At the release</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>20,000 yomi</td>
+      <td>-5,170 ± 653</td>
+    </tr>
+    <tr>
+      <td>5,000 creativity</td>
+      <td>-4,259 ± 977</td>
+    </tr>
+    <tr>
+      <td>15,000 creativity</td>
+      <td>-14,301 ± 1,285</td>
+    </tr>
+    <tr>
+      <td>8 processors</td>
+      <td>-3,424 ± 920</td>
+    </tr>
+    <tr>
+      <td>8 memory</td>
+      <td>-2,757 ± 954</td>
+    </tr>
+    <tr>
+      <td>8 trust moved from memory to processors</td>
+      <td>+1,390 ± 958</td>
+    </tr>
+    <tr>
+      <td>Three times the unused clips</td>
+      <td>+667 ± 893 (nothing)</td>
+    </tr>
+    <tr>
+      <td><strong>Earlier in stage 1</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>0.01 on the engine’s profit/loss ratio, at tick 195,000</td>
+      <td>-5,388 ± 1,782</td>
+    </tr>
+    <tr>
+      <td>Half as much wealth again, at tick 250,000</td>
+      <td>-1,924 ± 1,407</td>
+    </tr>
+    <tr>
+      <td><strong>At Space Exploration</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>10,000 yomi</td>
+      <td>-2,620 ± 227</td>
+    </tr>
+    <tr>
+      <td>10 processors</td>
+      <td>-826 ± 233</td>
+    </tr>
+    <tr>
+      <td>10 memory</td>
+      <td>-329 ± 177</td>
+    </tr>
+    <tr>
+      <td>1,000 creativity</td>
+      <td>-32 ± 9</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The surprise is creativity. At the release it is worth about a tick each, thirty times as much as in space, because it brings Momentum and Theory of Mind. Few of my studies aimed at it.</p>
+
+<h2 id="trust">How far to trust it</h2>
+
+<ul>
+  <li><strong>Solid.</strong> The simulator’s match with the original game. The headline means, which hold on two sets of 256 seeds, with fresh seeds for each late change. That every one of those games finishes. The floors, as far as review can tell.</li>
+  <li><strong>Good.</strong> The sign and rough size of each adopted change, on the bot of its day.</li>
+  <li><strong>Weak.</strong> The exact values of settings, whose neighbours are mostly within noise. Results from only 16 to 48 games. What a resource is worth, because that moves with the bot.</li>
+  <li><strong>Not checked.</strong> No person has played the bot’s strategy. “Human rules” is a model with one reaction time, no fatigue and no mistakes other than timing, and some of the bot’s rules, such as the tournament pick, would need a calculator.</li>
+  <li><strong>Not proven.</strong> That any of it is optimal.</li>
+</ul>
+
+<h1 id="experiments">Experiments</h1>
+
+<p>In the order I ran them. Each one’s numbers are against the bot of that day, so they don’t add up; <a href="#progress">how it got there</a> has the running total. Where an experiment gives two numbers, the first is under human rules and the second under bot rules.</p>
+
+<h2 id="e1">E1. An exact copy of the game</h2>
+
+<p>This is the <a href="#simulator">simulator</a>: an exact copy of the game, checked against the original through whole games, that plays a game in 4 to 8 seconds instead of 4 to 17 minutes. Everything else runs on it. The review agents found places where a wrong simulator would still pass the tests; none is a known difference, but they are still <a href="#test-gaps">open</a>.</p>
+
+<h2 id="e2">E2. The hand</h2>
+
+<p>At first the bot was limited to a flat 8 clicks a second. I replaced that with the model of one hand described under <a href="#rules">the rules</a>, measured on my own clicking with a small click-timing page. Because breaking off a held button costs about 1.6 seconds, <em>when</em> to make a trip became part of the strategy.</p>
+
+<h2 id="e3">E3. The first bot and its settings</h2>
+
+<p>First I measured a sensible scripted bot. Over seeds 1 to 64 it took 1,195,081 ticks with an SD of 27,686. Most of its 42 settings did nothing I could measure, and at many settings next to the defaults about one game in 32 stalled.</p>
+
+<p>This set the scale for everything after. A change in stage 3 needs two or three seeds to show 1%, but one in stage 1 needs up to 68. And a stall has a mechanism, usually an errand the bot always wants that starves everything else.</p>
+
+<h2 id="e4">E4. What price to sell at</h2>
+
+<p>One price, or two? I worked out the sales rule from the game’s mechanics, found the best mix with a linear programme, and checked it on the simulator. The answer is to hold the dearer of two neighbouring prices and drop to the cheaper one when stock piles up. That earns 7 to 21% more than the best single price in most cases, and the theory was within 1% of play. I kept it, but on whole games the pricing settings barely matter, because the business is not what stage 1 waits for.</p>
+
+<h2 id="e5">E5. Stage 1, first study</h2>
+
+<p>Where did stage 1’s 553,000 ticks go? Four changes cut it to about 394,000, the largest being high investment risk once the engine is good enough. High risk also exposed a stall in stage 2 (7 games in 128), which <a href="#e6">E6</a> had already fixed on its own branch.</p>
+
+<p>Two later steps came out of the same study. Buying only the projects that lead to tournaments brought the first tournament 47,000 ticks sooner and the whole game about 30,000 sooner. Saving up for six tokens of goodwill at once took off another 8,785 ± 1,250.</p>
+
+<h2 id="e6">E6. Stage 2, first study</h2>
+
+<p>Stage 2 took 213,000 ticks, and this study gave the largest gain of any: 72,214 ± 510 off the stage and 218,517 ± 1,780 off the whole game. The bot now spends gifts at once, buys drones in batches of 2% of the fleet, moves the slider to the top as each gift pays, and keeps it at 199 in space.</p>
+
+<p>Most of it came from freeing the hand. Alignment had waited 106,535 ticks for memory, mostly because gifts lay unspent while the hand bought drones one at a time.</p>
+
+<h2 id="e7">E7. Stage 3, three passes</h2>
+
+<p>I went through space three times, looking for what limits growth:</p>
+
+<ul>
+  <li>First, fight cheaply with three combat points and accept the losses: -176,651.</li>
+  <li>Second, buy only the Threnodies that the rise of max trust needs, reboot the swarm early and finish with a burst: -20,001 ± 614.</li>
+  <li>Third, <em>hold battles open</em>: -27,947 ± 465.</li>
+</ul>
+
+<p>I kept all three, the three combat points until <a href="#e24">E24</a>. Holding battles open works because only one battle runs at a time. With no combat points, a battle against a few ships can’t end for up to two minutes, and no new one starts meanwhile.</p>
+
+<p>No combat at all failed (the drifters overrun the probes), and so did four points (worse than three or five), winning battles for honor, and the Glory project.</p>
+
+<h2 id="e8">E8. Putting the stages together</h2>
+
+<p>At first the three stage gains did not add up. Merged, the bot took 825,771 ticks, and 798,804 after two repairs. Stage 2 had kept only 14% of its gain because of an ordering problem: the shorter stage 1 handed over less creativity, Theory of Mind took it, and Momentum came 94,000 ticks late. With Momentum bought first, stage 2 kept 94%.</p>
+
+<h2 id="e9">E9. What one stage hands the next</h2>
+
+<p>I played games with a resource withheld or delayed by hand at a stage border, to see what each was worth. The gain, -27,823 ± 1,469, came almost entirely from <em>not</em> spending: after Full Monopoly the bot had been putting 89,000 yomi into the engine. That did shorten stage 1, but each stage-1 tick it saved was worth only a tenth of a tick at the end of the game, because the later stages keep earning yomi and creativity while stage 1 runs. It also closed a stall, since a game released with fewer than 112 million clips can never make another one.</p>
+
+<h2 id="e10">E10. A joint search of all settings</h2>
+
+<p>Settings might help each other in ways that one-at-a-time tuning misses, so I searched 51 of them jointly: 6,992 games, with fresh seeds to confirm. No move confirmed. The last proposal was 4,710 ± 1,361 ticks faster, then 26,231 ± 1,773 <em>slower</em> on the next version of the bot. A tuned number only fits the bot it was tuned on (<a href="#results-expire">results expire</a>).</p>
+
+<h2 id="e11">E11. A search over whole stage-1 plans</h2>
+
+<p>I searched 8,788 games over project orders, holds and trust splits. On fresh seeds the best gave -103 ± 1,344, which is nothing. One plan reached trust 30 6,051 ticks sooner on every seed, and the release didn’t move: stage 1 then ended on money, so trust that came sooner just waited for the engine (<a href="#waiting-for">what it waits for</a>).</p>
+
+<h2 id="e12">E12. Investing</h2>
+
+<p>I built an exact model of the investment engine alone, then took its best strategies into whole games. The winner was to <strong>buy at medium risk and hold at high</strong>: -10,431 ± 1,065, with the spread of game times down from 15,525 to 10,223. It works because the game reads the risk setting twice, once for how much to buy and once for how far prices move, so a player can have medium’s spread of stocks and high’s growth. Keeping part of the money out, locking in a covered target, and cashing in piece by piece all failed.</p>
+
+<h2 id="e13">E13. Unusual plays</h2>
+
+<p>I went looking for quirks nobody had tuned for, and four plays together gave -87,830 ± 1,722. The big one I discovered: if Space Exploration is bought on the exact tick a swarm gift falls due, the game pays a gift <em>every tick</em> from then on (-57,405 ± 285).</p>
+
+<p>I kept it under bot rules only. It needs one exact 10 ms tick and a counter the page never shows, and I never found a way for a person to get the same effect.</p>
+
+<h2 id="e14">E14. What a person could play</h2>
+
+<p>Which strategies survive if the bot sees only the page and reacts in 300 ms? On that bot, human rules cost 120,291 ± 1,291 ticks a game. Of that, 84,090 comes from the view alone, which takes away the gift quirks and the late strategy pick. Holding battles, the slider for each gift and the two risk settings all survive.</p>
+
+<p>I also added a random timing error of up to 100 ms, so that no play can rely on one exact tick. Over seeds 1 to 512 it costs 2,266 ± 899 ticks, makes no strategy worthless, and it is on in every later run. On seeds 1 to 256 alone it cost 4,647, which is the jump you see in <a href="#progress">how it got there</a>. The other 256 seeds showed no cost: with the error on, a seed plays out differently from the first click, so one half of the seeds is noisy on its own.</p>
+
+<h2 id="e15">E15. A re-tune for human rules</h2>
+
+<p>Re-tuning for the slow reaction gave -16,490 ± 1,022. Another -2,397 ± 303 came from one change: the bot reads a number, decides how many clicks it needs and makes them in one run, where before it looked again after each click. A slow reaction is best met by planning several clicks ahead. Along the way, eight settings in a row that had beaten the current bot on the seeds I picked them with failed when I replayed them on fresh seeds (<a href="#pair-by-seed">pair by seed</a>).</p>
+
+<h2 id="e16">E16. The opening</h2>
+
+<p>The first 21 minutes were 2.3 times their floor. I built a model of the opening that runs 1,500 times faster than the simulator and stays within 3% of it, searched plans in the model, then played the best in real games. With six processors, memory 10 and only the projects that lead there, the first tournament comes 15,000 ticks sooner: -15,791 ± 1,134 and -13,699 ± 1,805. Early marketing and five processors failed. A photonic chip makes Compute pay in a wave, quickly during its bright half and barely during its dark half, and buying the first chip only once its wave turned bright didn’t make it into the bot.</p>
+
+<h2 id="e17">E17. The money phase</h2>
+
+<p>What sets the wait for the engine and the tokens? The money phase turns out to be one number growing, the wealth, at 0.1 to 0.4 in log terms a minute. The two largest gains weren’t about money at all: 33 processors as soon as memory allows (-7,938 ± 974), and one engine level fewer. In all, -16,526 ± 1,226 and -13,826 ± 1,709. Under human rules, a tick of the money wait turned out to be worth only a quarter of a tick.</p>
+
+<h2 id="e18">E18. Ways not to play</h2>
+
+<p>This one was my own question: what about never buying wire, living on begged spools, and other odd plays? I tried about forty variants, 16 games each and more for the promising ones.</p>
+
+<p>If you never buy wire, you end up with 38 dollars in the till and a 39-dollar clipper on offer, for ever; the rules allow at most 118 begged spools. Never clicking Compute costs 3 hours 20 minutes. Sending all gifts to processors leaves the player on Earth with 563 processors and no memory for the next project.</p>
+
+<p>Two small gains came out of it, never buying wire at the top of its price swing and picking new strategies only during a tournament. They lasted a day before <a href="#e16">E16</a> absorbed them and I switched them off.</p>
+
+<h2 id="e19">E19. The end of stage 2</h2>
+
+<p>Why three and a half minutes between the harvest and the launch? Now the bot charges power while the last wire is processed, and scraps the factories as soon as their refund pays for Space Exploration. Stage 2 fell by 12,386 ticks and stage 3 gave half of that back, for -7,265 ± 501 and -2,436 ± 249 overall.</p>
+
+<h2 id="e20">E20. The middle of stage 1</h2>
+
+<p>Two changes sped up the stretch between the opening and the engine. Buying memory first means each trust project’s trust holds the next one’s price. And the bot stops at six photonic chips, because the next four cost 190,000 operations that were worth more as creativity. Together: -11,144 ± 1,221 and -3,184 ± 1,548.</p>
+
+<p>More than a dozen other orders failed. One got every trust project 18,200 ticks sooner and still didn’t release any sooner.</p>
+
+<h2 id="e21">E21. Stage 3 under human rules</h2>
+
+<p>Space was 68,520 ticks slower for a person. Of that, 60,626 is the gift quirks of <a href="#e13">E13</a>, and nothing a person can do replaces them. But the design points on exploring and speed turned out to be wasted, because a probe finds 30,000 times the matter it uses. So now the probes <strong>explore in pulses</strong>: the design gets its exploring point only when the stock of found matter runs low. That gave -20,347 ± 443 and -8,411 ± 221.</p>
+
+<p>I had missed it because I read “two points are worse than one” as “one is right”, and never tried none.</p>
+
+<h2 id="e22">E22. Yomi</h2>
+
+<p>Is the yomi on arrival in space luck, and can tournaments be played better? It turned out to be time: it follows the release tick, with a correlation of 0.94. The tournament pick was already within 2% of the best possible. A few small changes gave -2,385 ± 1,240, and -4,123 ± 1,255 on seeds that chose nothing; under bot rules the effect was not resolved. I also fixed a rare stall. One part stayed only until <a href="#e25">E25</a>. Buying Theory of Mind before Momentum cost +22,846 ± 893.</p>
+
+<h2 id="e23">E23. Stage 2 as one plan</h2>
+
+<p>Single settings were exhausted, so I asked what the whole of stage 2 waits for. I made a table of every milestone and what the bot was short of there, built a fast model to search plans, then played whole games. Supply Chain, the biggest multiplier on Earth, had been waiting five to eight minutes for clips the bot had just spent on other factories. The new plan has three rules: stop at 54 factories and save, then buy factories in runs with 400,000 drones, and move the slider by what is missing.</p>
+
+<p>That gave <strong>-16,011 ± 644 and -30,478 ± 256</strong>. The cost is that space starts with a third less yomi, and stage 3 gives back 55% of the gain. By the model, about 5,000 ticks of the stage are left.</p>
+
+<h2 id="e24">E24. Stage 3 as one plan</h2>
+
+<p>Space now started poorer, so I changed several things there together:</p>
+
+<ul>
+  <li>Battles in two phases: five or six combat points before The OODA Loop, then five with two on speed after it, letting go at 31 ships so that about eleven are left when the hand has finished.</li>
+  <li>Earth’s first gifts after alignment go to processors.</li>
+  <li>The swarm is kept fresh in space.</li>
+</ul>
+
+<p>That gave <strong>-9,922 ± 512 and -2,669 ± 120</strong>. I had tuned the battle settings three times before, always as one setting for the whole stage. The OODA Loop earlier or later, more drones early, more probes by hand, and a lower slider all failed.</p>
+
+<h2 id="e25">E25. Spending by how the game goes</h2>
+
+<p>Slow games reach space rich and fast ones poor, so should spending depend on how the game is going? I branched games in the middle, so the same state plays on with different luck, and tried rules that act on a forecast of the release.</p>
+
+<p>It shouldn’t. Knowing a game’s state at tick 222,000 is worth about 100 ticks, and the best fixed rule for all games is also the best for nearly each one. So I dropped the rule that gave slow games another engine level and gave bot rules one level more, which made the bot simpler and gave -1,565 ± 536 and -2,464 ± 817.</p>
+
+<p>It held on seeds 257 to 512, with -1,745 ± 531 and -3,989 ± 843. On a last fresh set (40001 to 40256) bot rules held again at -2,861 ± 754, but human rules gave only -416 ± 535, so the human-rules gain over all three sets is about 1,240 ± 310. The worst human-rules game of 256 got slower, 663,172 against 641,332.</p>
+
+<p><a href="#e22">E22</a> had sorted games by their own length and seen the slowest gain 15,000 ticks. Most of that was the slowest games drawing new luck. I should have sorted by something fixed before the two plays part.</p>
+
+<p>Along the way, E25 found that Earth’s gifts should go to processors once alignment is bought. Games released early were reaching space short of creativity, and with gifts going to processors up to 56, none of them did. <a href="#e24">E24</a> found the same rule at the same time from the space side, with 57 processors, and its version is the one in the bot.</p>
+
+<h2 id="e26">E26. Stage 1 as one plan (not finished)</h2>
+
+<p>I tried the method of <a href="#e23">E23</a> and <a href="#e24">E24</a> on the longest stage. The idea that looked best was to release with 41 processors and 59 memory instead of 33 and 67, buy Theory of Mind before Momentum, and pay HypnoDrones’ 70,000 operations with Compute’s overflow above the memory cap. Stage 2 gets longer and stage 3 much shorter.</p>
+
+<p>These numbers are under human rules, against the bot of E24. On the 48 seeds where I tried eight variants, the engine at up to 8 levels gave -11,615 ± 2,457, and 43 memory instead of 44 before the extra processors gave -11,392 ± 2,894. On 128 new seeds they gave <strong>-13,922 ± 1,449</strong> and <strong>-12,756 ± 1,792</strong>, and every game finished. In the first, stage 1 changes by -5,118 ± 1,946, stage 2 by +15,258 ± 476 and stage 3 by -24,062 ± 1,087. So the bot could probably finish in about 1:39.</p>
+
+<p>Theory of Mind first without the extra processors was +16,082 ± 1,507. Holding tournaments back until the overflow is there, without a better way to build it, was +5,037 ± 2,692 and +10,283 ± 2,847.</p>
+
+<p>I cut the work off after an hour and didn’t come back to it before winding the project up, so it is not in the bot. I also haven’t checked that a person could play it. It predicts the photonic chips’ wave, when Compute pays and when it doesn’t, from when the chips light up, and that needs a clock and a steady count. It hasn’t been run under bot rules, on the original game, on many seeds to look for stalls, or on top of <a href="#e25">E25</a>, and the code is experimental with no tests. Finishing it needs a ruling on whether a person could play it, clean code and tests.</p>
+
+<h2 id="e27">E27. Proven lower bounds</h2>
+
+<p>How fast could any play be? I wrote arguments from the rules that hold for every play, checked each against every tick of 512 games, and had separate Claude review agents try to break them. No play averages under 294,214 ticks, and none takes under 235,358 on any seed. My first version claimed 196,698.</p>
+
+<p>The tick-by-tick check compared 1.7 billion numbers and passed while five steps of the stage-1 argument were wrong. The reviewers found those five, and one more in stage 3.</p>
+
+<p>The floor is most generous on yomi, worth 47,800 ticks of the stage-1 floor, and on battles, which the rules give no way to charge for.</p>
+
+<h1 id="lessons">Lessons</h1>
+
+<h2 id="waiting-for">My best gains came from asking what each stretch waits for</h2>
+
+<p>For each stretch I asked what it was waiting for, and where that resource had gone just before. Often the answer was a purchase that was only nearly useful. Keeping yomi out of the engine (<a href="#e9">E9</a>), operations out of late chips (<a href="#e20">E20</a>) and clips out of extra factories that cost nine times as much and did less (<a href="#e23">E23</a>) were some of my best changes. Plans that sped up something the stretch wasn’t waiting for changed nothing (<a href="#e11">E11</a>). The <a href="#stages">stage tables</a> are my answers for the whole game.</p>
+
+<h2 id="shorter-poorer">Shortening a stage also shortens what it hands on</h2>
+
+<p>Time earns yomi and creativity, so a stage that ends sooner hands the next one less of both, and part of the gain leaks away. How much depends on where the time is saved. The opening’s gain reached the end of the game whole (<a href="#e16">E16</a>). Ticks saved at the end of a stage were worth much less: a tick of stage 1’s money wait was worth a quarter of a tick under human rules (<a href="#e17">E17</a>), the new end of stage 2 gave half its gain back in space (<a href="#e19">E19</a>), and stage 2 as one plan gave back 55% (<a href="#e23">E23</a>).</p>
+
+<h2 id="pair-by-seed">Settings looked better on the seeds that picked them</h2>
+
+<p>The best of many settings always looks better on the seeds that picked it. One engine level fewer was worth 4,253 ticks on the seeds that chose it and 2,214 on the seeds I reported, and the three rules of <a href="#e24">E24</a> about 11,000 and 9,922. So I chose on one set of seeds and reported on another, with both versions of the bot always playing the same seeds.</p>
+
+<h2 id="structure">New rules gained more than tuned settings</h2>
+
+<p>My random and coordinate searches over dozens of settings found nothing that lasted (<a href="#e10">E10</a>, <a href="#e11">E11</a>). New rules, written from an account of what a stage waits for, found 10,000 to 30,000 ticks at a time (<a href="#e16">E16</a>, <a href="#e23">E23</a>, <a href="#e24">E24</a>).</p>
+
+<h2 id="results-expire">Adopted rules stopped working as the bot changed</h2>
+
+<p>I later reversed at least five adopted rules because the bot around them had changed: a wire rule and a strategy rule (<a href="#e18">E18</a>), the late engine level (off, on, then off again in <a href="#e25">E25</a>), three combat points, and memory before processors for Earth’s gifts after alignment (both in <a href="#e24">E24</a>).</p>
+
+<h2 id="checks-not-proofs">A passing check missed errors in my proof</h2>
+
+<p>My tick-by-tick check of the floor passed while five steps of the argument were wrong, and it took the reviewers to find them (<a href="#e27">E27</a>). Small models misled me on close calls too: the stage-3 model was wrong by 3,000 ticks about The OODA Loop. So I only trust them to rank ideas.</p>
+
+<h1 id="whats-left">What’s left</h1>
+
+<h2 id="finish-e26">Finish E26</h2>
+
+<p>The unfinished stage 1 plan (<a href="#e26">E26</a>) is the biggest gain left; what it still needs is listed there.</p>
+
+<h2 id="creativity">Creativity at the release</h2>
+
+<p>Creativity at the release is worth about a tick each (<a href="#worth">what things are worth</a>), more than I had assumed, and few of my studies aimed at it.</p>
+
+<h2 id="battles">Battles</h2>
+
+<p>Battles still take about 1.4e-4 of growth a tick, and nearly half of them are lost.</p>
+
+<h2 id="before-cev">Before Coherent Extrapolated Volition</h2>
+
+<p>I only explored the order of the eight purchases before Coherent Extrapolated Volition by hand.</p>
+
+<h2 id="floor-gap">Tightening the floor</h2>
+
+<p>A tighter argument for yomi would show how much of stage 1’s gap to the floor is real (<a href="#e27">E27</a>).</p>
+
+<h2 id="test-gaps">The simulator’s test gaps</h2>
+
+<p>The reviews in <a href="#e1">E1</a> found places where a wrong simulator would still pass the tests. None of them is a known difference, but they aren’t closed.</p>
+
+<h2 id="room">How much room is left</h2>
+
+<p>Nothing I found suggests the remaining play holds another factor. Stage 2’s model leaves about 5,000 ticks (<a href="#e23">E23</a>), and stage 3’s says even a game with no battles at all would save only 27,000. Stage 1 is the unknown, and <a href="#e26">E26</a> shows it still has room.</p>
+
+    </div>
+  </div>
+</article>
+<dialog class="spoiler-dialog" aria-labelledby="spoiler-title">
+  <svg class="spoiler-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5z" fill="#f5b301" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#1a1a1a"/></svg>
+  <p id="spoiler-title" class="spoiler-title">SPOILER WARNING</p>
+  <p>This page explains how Universal Paperclips works from start to finish: every stage, the hidden numbers and quirks of how it is coded. If you have not played it, play it first.</p>
+  <div class="spoiler-actions">
+    <a class="button" href="https://www.decisionproblem.com/paperclips/index2.html" target="_blank" rel="noopener">Play the game first ↗</a>
+    <button class="button button-quiet" type="button" value="read">Spoil it, keep reading</button>
+  </div>
+</dialog>
+<script>
+  // Shown once per visitor; the choice is remembered on this device.
+  (function () {
+    var d = document.querySelector('.spoiler-dialog');
+    var key = 'spoilers-ok:/projects/paperclips/';
+    if (localStorage.getItem(key) || !d.showModal) return;
+    d.showModal();
+    d.querySelector('button').addEventListener('click', function () {
+      localStorage.setItem(key, '1');
+      d.close();
+    });
+  })();
+</script>
+<script src="/assets/js/project.js?v=1797676143"></script>
+</main>
+
+    <script>
+      document.querySelector('.theme-toggle').addEventListener('click', function () {
+        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        // Remember only a choice that differs from the system, so switching back follows it again.
+        if (next === system) localStorage.removeItem('theme-choice');
+        else localStorage.setItem('theme-choice', next);
+      });
+    </script>
+  </body>
+</html>
