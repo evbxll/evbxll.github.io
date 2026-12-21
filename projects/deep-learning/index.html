@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -78,9 +78,25 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>A class project. My partner was musically inclined, so we settled on music-related work.</p>
+      <div class="why-text" data-edit-field="why"><p>A class project. My partner was musically inclined, so we settled on music-related work.</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Reconstructing Resonance" hidden></div>
@@ -92,12 +108,22 @@
 
 <p>This was my final project for MIT’s deep learning class in fall 2024, done with a classmate. We wanted to know whether a variational autoencoder (VAE) can learn to generate instrument sounds, and which encoder and decoder designs work best for audio.</p>
 
+<figure class="figure figure-5">
+<img src="/assets/img/figures/resonance-vae.webp" alt="Diagram: input x, encoder, latent space, decoder, output x prime." width="425" height="183" loading="lazy" />
+<figcaption>A VAE: the encoder squeezes a sound into a small latent space, and the decoder rebuilds it.</figcaption>
+</figure>
+
 <ul>
   <li><strong>Data:</strong> solo instrument clips (piano, flute, violin) from Medley-solos-DB, converted to mel spectrograms.</li>
   <li><strong>Architectures:</strong> we compared four. One was fully linear, one a standard convolutional network, one an “audio-aware” convolutional network that treats time and frequency separately with 1D kernels, and one used residual blocks.</li>
   <li><strong>Training:</strong> we used beta-annealing, raising the weight on the KL term in steps so the model learns reconstruction first.</li>
   <li><strong>Transfer:</strong> we chained a frozen flute encoder, a small network and a frozen piano decoder, to see whether one instrument’s latent space can be translated into another’s.</li>
 </ul>
+
+<figure class="figure figure-5">
+<img src="/assets/img/figures/resonance-loss.webp" alt="Training losses falling over 1,500 epochs, with beta rising in steps after epoch 1,000." width="989" height="590" loading="lazy" />
+<figcaption>One training run. Beta (dashed red) goes up in steps after epoch 1,000, and the KL loss (orange) comes down with it.</figcaption>
+</figure>
 
 <p>The project page has playable audio for every figure, and a latent-space explorer where you pick two dimensions and hear how the sound changes. It’s in the next tab.</p>
 
@@ -116,7 +142,7 @@
     </div>
   </div>
 </article>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

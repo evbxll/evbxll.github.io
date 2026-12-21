@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -73,11 +73,27 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>At lunch, a coworker was playing a game on his phone. When I asked what it was, he brought up <a href="https://www.google.com/search?q=incremental+idle+games">incremental/idle games</a>. I knew the genre because I had played one on mobile, <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist</a>. He recommended I check out <a href="https://www.decisionproblem.com/paperclips/">Universal Paperclips</a> and told me there were fun surprises in it. Paraphrasing him: “You start out making paperclips, and you end up doing so much more.” It only takes about 3 hours, according to him, so I gave it a run that day.</p>
+      <div class="why-text" data-edit-field="why"><p>At lunch, a coworker was playing a game on his phone. When I asked what it was, he brought up <a href="https://www.google.com/search?q=incremental+idle+games">incremental/idle games</a>. I knew the genre because I had played one on mobile, <a href="https://en.wikipedia.org/wiki/AdVenture_Capitalist">AdVenture Capitalist</a>. He recommended I check out <a href="https://www.decisionproblem.com/paperclips/">Universal Paperclips</a> and told me there were fun surprises in it. Paraphrasing him: “You start out making paperclips, and you end up doing so much more.” It only takes about 3 hours, according to him, so I gave it a run that day.</p>
 
 <p>To avoid spoiling the game (which I did find very fun), I won’t say where or how I failed, but I did not finish a successful run, and I did spend about 2.5 hours playing. The game involves a lot of decision-making, and I felt I had made poor decisions, so I vowed to figure out (or try to figure out) strategies for beating it.</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Solving Universal Paperclips" hidden></div>
@@ -337,6 +353,46 @@
 
 <p>Every game of the final bot finishes. The numbers hold on fresh seeds that played no part in choosing the strategy: seeds 257 to 512 give 606,343 (human rules) and 518,855 (bot rules), and seeds 40001 to 40256 give 605,530 and 518,404.</p>
 
+<figure class="figure figure-2">
+<div class="chart"><svg viewBox="0 0 400 230" role="img" aria-label="Histogram of 256 finishing times, from 1:36:06 to 1:50:31, mean 1:41:00">
+<line x1="30.0" y1="190.0" x2="392.0" y2="190.0" class="grid" />
+<text x="24.0" y="194.0" class="tick" text-anchor="end">0</text>
+<line x1="30.0" y1="158.1" x2="392.0" y2="158.1" class="grid" />
+<text x="24.0" y="162.1" class="tick" text-anchor="end">10</text>
+<line x1="30.0" y1="126.2" x2="392.0" y2="126.2" class="grid" />
+<text x="24.0" y="130.2" class="tick" text-anchor="end">20</text>
+<line x1="30.0" y1="94.2" x2="392.0" y2="94.2" class="grid" />
+<text x="24.0" y="98.2" class="tick" text-anchor="end">30</text>
+<line x1="30.0" y1="62.3" x2="392.0" y2="62.3" class="grid" />
+<text x="24.0" y="66.3" class="tick" text-anchor="end">40</text>
+<line x1="30.0" y1="30.4" x2="392.0" y2="30.4" class="grid" />
+<text x="24.0" y="34.4" class="tick" text-anchor="end">50</text>
+<rect x="31.0" y="170.8" width="22.1" height="19.2" class="bar"><title>1:36 to 1:37: 6 games</title></rect>
+<text x="30.0" y="206.0" class="tick" text-anchor="middle">1:36</text>
+<rect x="55.1" y="148.5" width="22.1" height="41.5" class="bar"><title>1:37 to 1:38: 13 games</title></rect>
+<rect x="79.3" y="116.6" width="22.1" height="73.4" class="bar"><title>1:38 to 1:39: 23 games</title></rect>
+<rect x="103.4" y="24.0" width="22.1" height="166.0" class="bar"><title>1:39 to 1:40: 52 games</title></rect>
+<text x="102.4" y="206.0" class="tick" text-anchor="middle">1:39</text>
+<rect x="127.5" y="62.3" width="22.1" height="127.7" class="bar"><title>1:40 to 1:41: 40 games</title></rect>
+<rect x="151.7" y="52.7" width="22.1" height="137.3" class="bar"><title>1:41 to 1:42: 43 games</title></rect>
+<rect x="175.8" y="75.1" width="22.1" height="114.9" class="bar"><title>1:42 to 1:43: 36 games</title></rect>
+<text x="174.8" y="206.0" class="tick" text-anchor="middle">1:42</text>
+<rect x="199.9" y="123.0" width="22.1" height="67.0" class="bar"><title>1:43 to 1:44: 21 games</title></rect>
+<rect x="224.1" y="151.7" width="22.1" height="38.3" class="bar"><title>1:44 to 1:45: 12 games</title></rect>
+<rect x="248.2" y="174.0" width="22.1" height="16.0" class="bar"><title>1:45 to 1:46: 5 games</title></rect>
+<text x="247.2" y="206.0" class="tick" text-anchor="middle">1:45</text>
+<rect x="272.3" y="180.4" width="22.1" height="9.6" class="bar"><title>1:46 to 1:47: 3 games</title></rect>
+<rect x="296.5" y="186.8" width="22.1" height="3.2" class="bar"><title>1:47 to 1:48: 1 games</title></rect>
+<text x="319.6" y="206.0" class="tick" text-anchor="middle">1:48</text>
+<rect x="368.9" y="186.8" width="22.1" height="3.2" class="bar"><title>1:50 to 1:51: 1 games</title></rect>
+<line x1="150.9" y1="16.0" x2="150.9" y2="190.0" class="mean" />
+<text x="156.9" y="22.0" class="label" text-anchor="start">mean 1:41:00</text>
+<text x="211.0" y="224.0" class="tick" text-anchor="middle">time to finish the game (hours:minutes)</text>
+</svg>
+</div>
+<figcaption>The final bot under human rules, over seeds 1 to 256.</figcaption>
+</figure>
+
 <p>For scale, the fastest human run on <a href="https://www.speedrun.com/upc">speedrun.com</a> is 1:33:46 real time (1:33:42 in-game, Christopho, 2026), and the fastest in-game time there is 1:31:16. Both runs could make clips by hand all game. My 1:41:00 is an average of game time over 256 seeds, while theirs are single runs.</p>
 
 <p class="note">This is the best play I found. I have not proven it optimal.</p>
@@ -348,6 +404,63 @@
 <h2 id="progress">How it got there</h2>
 
 <p>Whole-game means after each adopted step, over seeds 1 to 256 (the first four rows over 1 to 128, where the first bot finished 127). Human rules only existed from the fifth step on.</p>
+
+<figure class="figure figure-2">
+<div class="chart"><svg viewBox="0 0 400 226" role="img" aria-label="Mean finishing time after each step, falling from 3:18:57 to 1:26:30 under bot rules and from 2:00:12 to 1:41:00 under human rules">
+<line x1="34.0" y1="200.0" x2="340.0" y2="200.0" class="grid" />
+<text x="29.0" y="204.0" class="tick" text-anchor="end">1:20</text>
+<line x1="34.0" y1="169.0" x2="340.0" y2="169.0" class="grid" />
+<text x="29.0" y="173.0" class="tick" text-anchor="end">1:40</text>
+<line x1="34.0" y1="138.0" x2="340.0" y2="138.0" class="grid" />
+<text x="29.0" y="142.0" class="tick" text-anchor="end">2:00</text>
+<line x1="34.0" y1="107.0" x2="340.0" y2="107.0" class="grid" />
+<text x="29.0" y="111.0" class="tick" text-anchor="end">2:20</text>
+<line x1="34.0" y1="76.0" x2="340.0" y2="76.0" class="grid" />
+<text x="29.0" y="80.0" class="tick" text-anchor="end">2:40</text>
+<line x1="34.0" y1="45.0" x2="340.0" y2="45.0" class="grid" />
+<text x="29.0" y="49.0" class="tick" text-anchor="end">3:00</text>
+<line x1="34.0" y1="14.0" x2="340.0" y2="14.0" class="grid" />
+<text x="29.0" y="18.0" class="tick" text-anchor="end">3:20</text>
+<polyline points="119.3,137.7 138.7,142.6 158.0,146.6 177.3,150.9 196.7,149.7 216.0,151.6 235.3,154.5 254.7,159.7 274.0,160.3 293.3,164.5 312.7,167.0 332.0,167.4" class="line s2" />
+<circle cx="119.3" cy="137.7" r="4" class="dot s2"><title>Buy at medium, hold at high, human rules: 2:00:12</title></circle>
+<circle cx="138.7" cy="142.6" r="4" class="dot s2"><title>Re-tune under human rules, human rules: 1:57:03</title></circle>
+<circle cx="158.0" cy="146.6" r="4" class="dot s2"><title>The searched opening, human rules: 1:54:25</title></circle>
+<circle cx="177.3" cy="150.9" r="4" class="dot s2"><title>Stage 1's money phase, human rules: 1:51:40</title></circle>
+<circle cx="196.7" cy="149.7" r="4" class="dot s2"><title>Click timing error switched on, human rules: 1:52:26</title></circle>
+<circle cx="216.0" cy="151.6" r="4" class="dot s2"><title>A new end of stage 2, human rules: 1:51:14</title></circle>
+<circle cx="235.3" cy="154.5" r="4" class="dot s2"><title>The middle of stage 1, human rules: 1:49:22</title></circle>
+<circle cx="254.7" cy="159.7" r="4" class="dot s2"><title>Exploring in pulses, human rules: 1:45:59</title></circle>
+<circle cx="274.0" cy="160.3" r="4" class="dot s2"><title>Yomi, human rules: 1:45:35</title></circle>
+<circle cx="293.3" cy="164.5" r="4" class="dot s2"><title>Stage 2 as one plan, human rules: 1:42:55</title></circle>
+<circle cx="312.7" cy="167.0" r="4" class="dot s2"><title>Stage 3 as one plan, human rules: 1:41:16</title></circle>
+<circle cx="332.0" cy="167.4" r="4" class="dot s2"><title>One engine cap for every game, human rules: 1:41:00</title></circle>
+<text x="341.0" y="164.4" class="label" text-anchor="start">human rules</text>
+<text x="341.0" y="177.4" class="tick" text-anchor="start">1:41:00</text>
+<polyline points="42.0,15.6 61.3,117.6 80.7,124.8 100.0,137.5 119.3,168.8 138.7,169.7 158.0,173.2 177.3,176.8 196.7,176.8 216.0,177.4 235.3,178.2 254.7,180.4 274.0,180.7 293.3,188.6 312.7,189.3 332.0,189.9" class="line s1" />
+<circle cx="42.0" cy="15.6" r="4" class="dot s1"><title>First scripted bot, bot rules: 3:18:57</title></circle>
+<circle cx="61.3" cy="117.6" r="4" class="dot s1"><title>Three stage strategies combined, bot rules: 2:13:08</title></circle>
+<circle cx="80.7" cy="124.8" r="4" class="dot s1"><title>Hand-overs, bot rules: 2:08:29</title></circle>
+<circle cx="100.0" cy="137.5" r="4" class="dot s1"><title>Strategy path first, second space pass, bot rules: 2:00:17</title></circle>
+<circle cx="119.3" cy="168.8" r="4" class="dot s1"><title>Buy at medium, hold at high, bot rules: 1:40:09</title></circle>
+<circle cx="138.7" cy="169.7" r="4" class="dot s1"><title>Re-tune under human rules, bot rules: 1:39:34</title></circle>
+<circle cx="158.0" cy="173.2" r="4" class="dot s1"><title>The searched opening, bot rules: 1:37:17</title></circle>
+<circle cx="177.3" cy="176.8" r="4" class="dot s1"><title>Stage 1's money phase, bot rules: 1:34:58</title></circle>
+<circle cx="196.7" cy="176.8" r="4" class="dot s1"><title>Click timing error switched on, bot rules: 1:34:58</title></circle>
+<circle cx="216.0" cy="177.4" r="4" class="dot s1"><title>A new end of stage 2, bot rules: 1:34:34</title></circle>
+<circle cx="235.3" cy="178.2" r="4" class="dot s1"><title>The middle of stage 1, bot rules: 1:34:02</title></circle>
+<circle cx="254.7" cy="180.4" r="4" class="dot s1"><title>Exploring in pulses, bot rules: 1:32:38</title></circle>
+<circle cx="274.0" cy="180.7" r="4" class="dot s1"><title>Yomi, bot rules: 1:32:26</title></circle>
+<circle cx="293.3" cy="188.6" r="4" class="dot s1"><title>Stage 2 as one plan, bot rules: 1:27:21</title></circle>
+<circle cx="312.7" cy="189.3" r="4" class="dot s1"><title>Stage 3 as one plan, bot rules: 1:26:54</title></circle>
+<circle cx="332.0" cy="189.9" r="4" class="dot s1"><title>One engine cap for every game, bot rules: 1:26:30</title></circle>
+<text x="341.0" y="192.9" class="label" text-anchor="start">bot rules</text>
+<text x="341.0" y="205.9" class="tick" text-anchor="start">1:26:30</text>
+<text x="51.0" y="20.6" class="label" text-anchor="start">first bot, 3:18:57</text>
+<text x="187.0" y="218.0" class="tick" text-anchor="middle">each adopted step, in order</text>
+</svg>
+</div>
+<figcaption>The same numbers as the table below, as time to finish the game (hours:minutes).</figcaption>
+</figure>
 
 <table>
   <thead>
@@ -781,7 +894,7 @@
     });
   })();
 </script>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

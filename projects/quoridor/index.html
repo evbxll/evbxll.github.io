@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -110,13 +110,29 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>In my sophomore year (Dec 2023), my friend group at MIT made a friendly bet about who could build the best <a href="https://en.wikipedia.org/wiki/Quoridor">Quoridor</a> bot over IAP, inspired by all the AI/ML advances we had been learning about in classes. Some of the group flaked on making a bot and we never actually ran the competition, but I’ve been thinking about and working on this game on and off ever since.</p>
+      <div class="why-text" data-edit-field="why"><p>In my sophomore year (Dec 2023), my friend group at MIT made a friendly bet about who could build the best <a href="https://en.wikipedia.org/wiki/Quoridor">Quoridor</a> bot over IAP, inspired by all the AI/ML advances we had been learning about in classes. Some of the group flaked on making a bot and we never actually ran the competition, but I’ve been thinking about and working on this game on and off ever since.</p>
 
 <p>I don’t remember exactly why we chose Quoridor. I think it was because it had very little expert play and its online theory was underdeveloped. There also weren’t many good published bots: I could beat them all at the time, and I assumed I was far from an optimal player.</p>
 
 <p>Quoridor is a very fun game to play: simple, yet computationally complex. By the usual estimates it has a few hundred times fewer positions than chess but almost twice as many moves to choose from each turn, so its game tree is about 10³⁹ times larger (10¹⁶² possible games against chess’s 10¹²³). It’s also very fun to watch bots play, with activity usually happening across the whole board.</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Quoridor" hidden></div>
@@ -133,6 +149,11 @@
 <p>The competition faded. Over IAP we were all taking classes and doing other things, and it turned out to be a lot of work just to implement Quoridor’s rules and an engine, before you even get to a bot. None of the others ended up with a fully working bot, so our bots never played each other and the bet fizzled out. I kept working on the game on and off, as an interesting problem.</p>
 
 <p>You can play the current bot at <a href="https://evanbell.site/quoridor/">evanbell.site/quoridor</a>, on boards from 5x5 to 13x13.</p>
+
+<figure class="figure figure-5">
+<img src="/assets/img/figures/quoridor-game.webp" alt="A 9x9 Quoridor board after 26 moves, with eight walls placed and an evaluation bar beside it." width="872" height="778" loading="lazy" />
+<figcaption>Two bots playing on the site, 26 moves in. Player 2 is the network, and its walls (brown) have player 1 nearly boxed in. The bar on the left is the network’s guess at who wins.</figcaption>
+</figure>
 
 <h2 id="scaffold">Where the code started</h2>
 
@@ -177,6 +198,118 @@
 <h2 id="rules">The rules as played</h2>
 
 <p>The engine plays standard Quoridor on an $N \times N$ board. Player 1 starts in the middle of the bottom row and moves first. A pawn steps to a free neighbouring square or jumps over the other pawn. A wall is two cells long and sits on the grid of intersections; it may not overlap or cross another wall, or cut either player off from their goal. On top of that I added a few <a href="#house-rules">house rules</a>: diagonal jumps only when the straight jump is blocked, two draw rules, and a wall count for each board size.</p>
+
+<figure class="figure figure-2">
+<div class="chart"><svg viewBox="0 0 400 158" role="img" aria-label="Three small boards. A pawn steps one square or jumps straight over the other pawn; with a wall behind that pawn it jumps diagonally; a wall that seals a pawn in is not allowed">
+<rect x="2" y="3" width="126" height="126" rx="4" class="q-board" />
+<rect x="7" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="31" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="55" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="79" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="103" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="7" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="31" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="55" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="79" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="103" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="7" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="31" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="55" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="79" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="103" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="7" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="31" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="55" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="79" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="103" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="7" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="31" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="55" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="79" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="103" y="104" width="20" height="20" rx="2" class="q-cell" />
+<text x="65.0" y="148.0" class="label" text-anchor="middle">Step or jump</text>
+<circle cx="41.0" cy="90.0" r="4.5" class="q-move" />
+<circle cx="89.0" cy="90.0" r="4.5" class="q-move" />
+<circle cx="65.0" cy="114.0" r="4.5" class="q-move" />
+<circle cx="65.0" cy="42.0" r="4.5" class="q-move" />
+<circle cx="65.0" cy="90.0" r="8" class="q-p1" />
+<text x="65.0" y="94.0" class="q-n" text-anchor="middle">1</text>
+<circle cx="65.0" cy="66.0" r="8" class="q-p2" />
+<text x="65.0" y="70.0" class="q-n" text-anchor="middle">2</text>
+<rect x="137" y="3" width="126" height="126" rx="4" class="q-board" />
+<rect x="142" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="166" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="190" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="214" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="238" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="142" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="166" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="190" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="214" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="238" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="142" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="166" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="190" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="214" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="238" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="142" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="166" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="190" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="214" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="238" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="142" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="166" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="190" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="214" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="238" y="104" width="20" height="20" rx="2" class="q-cell" />
+<text x="200.0" y="148.0" class="label" text-anchor="middle">Jump blocked</text>
+<circle cx="176.0" cy="90.0" r="4.5" class="q-move" />
+<circle cx="224.0" cy="90.0" r="4.5" class="q-move" />
+<circle cx="200.0" cy="114.0" r="4.5" class="q-move" />
+<circle cx="176.0" cy="66.0" r="4.5" class="q-move" />
+<circle cx="224.0" cy="66.0" r="4.5" class="q-move" />
+<rect x="190" y="51.5" width="44" height="5" rx="1.5" class="q-wall" />
+<circle cx="200.0" cy="90.0" r="8" class="q-p1" />
+<text x="200.0" y="94.0" class="q-n" text-anchor="middle">1</text>
+<circle cx="200.0" cy="66.0" r="8" class="q-p2" />
+<text x="200.0" y="70.0" class="q-n" text-anchor="middle">2</text>
+<rect x="272" y="3" width="126" height="126" rx="4" class="q-board" />
+<rect x="277" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="301" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="325" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="349" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="373" y="8" width="20" height="20" rx="2" class="q-cell" />
+<rect x="277" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="301" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="325" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="349" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="373" y="32" width="20" height="20" rx="2" class="q-cell" />
+<rect x="277" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="301" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="325" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="349" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="373" y="56" width="20" height="20" rx="2" class="q-cell" />
+<rect x="277" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="301" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="325" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="349" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="373" y="80" width="20" height="20" rx="2" class="q-cell" />
+<rect x="277" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="301" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="325" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="349" y="104" width="20" height="20" rx="2" class="q-cell" />
+<rect x="373" y="104" width="20" height="20" rx="2" class="q-cell" />
+<text x="335.0" y="148.0" class="label" text-anchor="middle">Not allowed</text>
+<rect x="277" y="75.5" width="44" height="5" rx="1.5" class="q-wall" />
+<rect x="320.5" y="80" width="5" height="44" rx="1.5" class="q-bad" />
+<circle cx="287.0" cy="114.0" r="8" class="q-p1" />
+<text x="287.0" y="118.0" class="q-n" text-anchor="middle">1</text>
+<circle cx="359.0" cy="42.0" r="8" class="q-p2" />
+<text x="359.0" y="46.0" class="q-n" text-anchor="middle">2</text>
+</svg>
+</div>
+<figcaption>Green dots are player 1’s legal steps and jumps. A jump goes straight over the other pawn, or diagonally if a wall is behind it. The red wall would seal player 1 in, so it can’t be placed.</figcaption>
+</figure>
 
 <h2 id="engine-languages">Python, C++, Python again</h2>
 
@@ -574,6 +707,79 @@
   </tbody>
 </table>
 
+<figure class="figure figure-2">
+<div class="chart"><svg viewBox="0 0 400 260" role="img" aria-label="Elo against the Evan bot rising from about +440 at generation 105 to +784 at 1,055">
+<line x1="34.0" y1="220.0" x2="392.0" y2="220.0" class="grid" />
+<text x="29.0" y="224.0" class="tick" text-anchor="end">+300</text>
+<line x1="34.0" y1="189.0" x2="392.0" y2="189.0" class="grid" />
+<text x="29.0" y="193.0" class="tick" text-anchor="end">+400</text>
+<line x1="34.0" y1="158.0" x2="392.0" y2="158.0" class="grid" />
+<text x="29.0" y="162.0" class="tick" text-anchor="end">+500</text>
+<line x1="34.0" y1="127.0" x2="392.0" y2="127.0" class="grid" />
+<text x="29.0" y="131.0" class="tick" text-anchor="end">+600</text>
+<line x1="34.0" y1="96.0" x2="392.0" y2="96.0" class="grid" />
+<text x="29.0" y="100.0" class="tick" text-anchor="end">+700</text>
+<line x1="34.0" y1="65.0" x2="392.0" y2="65.0" class="grid" />
+<text x="29.0" y="69.0" class="tick" text-anchor="end">+800</text>
+<line x1="34.0" y1="34.0" x2="392.0" y2="34.0" class="grid" />
+<text x="29.0" y="38.0" class="tick" text-anchor="end">+900</text>
+<text x="34.0" y="236.0" class="tick" text-anchor="middle">0</text>
+<text x="99.1" y="236.0" class="tick" text-anchor="middle">200</text>
+<text x="164.2" y="236.0" class="tick" text-anchor="middle">400</text>
+<text x="229.3" y="236.0" class="tick" text-anchor="middle">600</text>
+<text x="294.4" y="236.0" class="tick" text-anchor="middle">800</text>
+<text x="359.5" y="236.0" class="tick" text-anchor="middle">1000</text>
+<line x1="328.5" y1="34.0" x2="328.5" y2="220.0" class="mark" />
+<text x="323.5" y="212.0" class="tick" text-anchor="end">learning rate cut</text>
+<polyline points="68.2,188.1 100.7,160.5 133.3,138.5 165.8,136.0 198.4,130.1 230.9,117.4 261.8,108.7" class="line s1" />
+<line x1="68.2" y1="196.8" x2="68.2" y2="178.2" class="whisker s1" />
+<circle cx="68.2" cy="188.1" r="4" class="dot s1"><title>Ladder 1, generation 105: +403 (+375 to +435)</title></circle>
+<line x1="100.7" y1="170.1" x2="100.7" y2="148.7" class="whisker s1" />
+<circle cx="100.7" cy="160.5" r="4" class="dot s1"><title>Ladder 1, generation 205: +492 (+461 to +530)</title></circle>
+<line x1="133.3" y1="149.9" x2="133.3" y2="127.0" class="whisker s1" />
+<circle cx="133.3" cy="138.5" r="4" class="dot s1"><title>Ladder 1, generation 305: +563 (+526 to +600)</title></circle>
+<line x1="165.8" y1="147.8" x2="165.8" y2="122.7" class="whisker s1" />
+<circle cx="165.8" cy="136.0" r="4" class="dot s1"><title>Ladder 1, generation 405: +571 (+533 to +614)</title></circle>
+<line x1="198.4" y1="142.2" x2="198.4" y2="117.7" class="whisker s1" />
+<circle cx="198.4" cy="130.1" r="4" class="dot s1"><title>Ladder 1, generation 505: +590 (+551 to +630)</title></circle>
+<line x1="230.9" y1="128.6" x2="230.9" y2="105.0" class="whisker s1" />
+<circle cx="230.9" cy="117.4" r="4" class="dot s1"><title>Ladder 1, generation 605: +631 (+595 to +671)</title></circle>
+<line x1="261.8" y1="120.5" x2="261.8" y2="93.8" class="whisker s1" />
+<circle cx="261.8" cy="108.7" r="4" class="dot s1"><title>Ladder 1, generation 700: +659 (+621 to +707)</title></circle>
+<circle cx="42" cy="12" r="4" class="dot s1" />
+<text x="51.0" y="16.0" class="label" text-anchor="start">Ladder 1</text>
+<polyline points="68.2,176.3 261.8,93.2 294.4,107.2 310.6,94.4 328.5,88.9" class="line s2" />
+<line x1="68.2" y1="183.1" x2="68.2" y2="169.8" class="whisker s2" />
+<circle cx="68.2" cy="176.3" r="4" class="dot s2"><title>Ladder 2, generation 105: +441 (+419 to +462)</title></circle>
+<line x1="261.8" y1="102.8" x2="261.8" y2="83.6" class="whisker s2" />
+<circle cx="261.8" cy="93.2" r="4" class="dot s2"><title>Ladder 2, generation 700: +709 (+678 to +740)</title></circle>
+<line x1="294.4" y1="116.8" x2="294.4" y2="97.5" class="whisker s2" />
+<circle cx="294.4" cy="107.2" r="4" class="dot s2"><title>Ladder 2, generation 800: +664 (+633 to +695)</title></circle>
+<line x1="310.6" y1="104.1" x2="310.6" y2="84.8" class="whisker s2" />
+<circle cx="310.6" cy="94.4" r="4" class="dot s2"><title>Ladder 2, generation 850: +705 (+674 to +736)</title></circle>
+<line x1="328.5" y1="98.5" x2="328.5" y2="79.3" class="whisker s2" />
+<circle cx="328.5" cy="88.9" r="4" class="dot s2"><title>Ladder 2, generation 905: +723 (+692 to +754)</title></circle>
+<circle cx="122" cy="12" r="4" class="dot s2" />
+<text x="131.0" y="16.0" class="label" text-anchor="start">Ladder 2</text>
+<polyline points="68.2,175.7 328.5,95.1 343.2,70.9 359.5,69.7 377.4,70.0" class="line s3" />
+<line x1="68.2" y1="182.8" x2="68.2" y2="168.5" class="whisker s3" />
+<circle cx="68.2" cy="175.7" r="4" class="dot s3"><title>Ladder 3, generation 105: +443 (+420 to +466)</title></circle>
+<line x1="328.5" y1="104.4" x2="328.5" y2="83.9" class="whisker s3" />
+<circle cx="328.5" cy="95.1" r="4" class="dot s3"><title>Ladder 3, generation 905: +703 (+673 to +739)</title></circle>
+<line x1="343.2" y1="80.2" x2="343.2" y2="61.0" class="whisker s3" />
+<circle cx="343.2" cy="70.9" r="4" class="dot s3"><title>Ladder 3, generation 950: +781 (+751 to +813)</title></circle>
+<line x1="359.5" y1="79.3" x2="359.5" y2="59.1" class="whisker s3" />
+<circle cx="359.5" cy="69.7" r="4" class="dot s3"><title>Ladder 3, generation 1,000: +785 (+754 to +819)</title></circle>
+<line x1="377.4" y1="80.2" x2="377.4" y2="58.2" class="whisker s3" />
+<circle cx="377.4" cy="70.0" r="4" class="dot s3"><title>Ladder 3, generation 1,055: +784 (+751 to +822)</title></circle>
+<circle cx="202" cy="12" r="4" class="dot s3" />
+<text x="211.0" y="16.0" class="label" text-anchor="start">Ladder 3</text>
+<text x="213.0" y="254.0" class="tick" text-anchor="middle">training generation</text>
+</svg>
+</div>
+<figcaption>The three final ladders, against the Evan bot at 0. The vertical lines are 95% intervals. The table shows ladder 3.</figcaption>
+</figure>
+
 <p>Gens 950, 1,000 and 1,055 are tied, and I published 1,055 because it was the last checkpoint. Head to head over a 70-position opening book, gen 1,055 beat gen 105 392-0, with 28 draws.</p>
 
 <p>Each ladder fits its own field, so the same network reads a little differently on each. With 4,496 direct games against the Evan bot, the three final ladders put gen 105 at +403, +441 and +443 (the last is the one in the table). The site briefly showed a figure for gen 105 that was 115 to 155 Elo too high. It came from an earlier ladder, +558, where gen 105 had only 16 direct games against the Evan bot and got its rating mostly through a chain of other networks.</p>
@@ -861,7 +1067,7 @@
     </div>
   </div>
 </article>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

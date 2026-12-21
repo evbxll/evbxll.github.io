@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -89,9 +89,25 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>I like Tetris, and I wanted something to play on airplanes when I was bored (and it was a fun programming challenge).</p>
+      <div class="why-text" data-edit-field="why"><p>I like Tetris, and I wanted something to play on airplanes when I was bored (and it was a fun programming challenge).</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Tetris" hidden></div>
@@ -112,7 +128,7 @@
     </div>
   </div>
 </article>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

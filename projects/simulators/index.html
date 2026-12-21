@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -78,9 +78,25 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>I had a two-day code jam one weekend in college and decided to make some fun, physics-y things. Later I ported them to the GPU and improved them.</p>
+      <div class="why-text" data-edit-field="why"><p>I had a two-day code jam one weekend in college and decided to make some fun, physics-y things. Later I ported them to the GPU and improved them.</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Simulator Hub" hidden></div>
@@ -97,6 +113,21 @@
   <li><strong>Automata:</strong> cellular automata on a large grid, with Conway’s Life, HighLife and Day &amp; Night rules.</li>
   <li><strong>Reaction:</strong> Gray-Scott reaction-diffusion. Two chemicals spread and react, and the feed and kill rates decide which pattern grows.</li>
 </ul>
+
+<figure class="figure figure-5">
+<img src="/assets/img/figures/sim-boids.webp" alt="Small colored triangles flying as a loose flock on black." width="720" height="450" loading="lazy" />
+<figcaption>Bird Boids, with 220 birds.</figcaption>
+</figure>
+
+<figure class="figure figure-5">
+<img src="/assets/img/figures/sim-automata.webp" alt="Clusters of yellow-green live cells over fading blue ones." width="720" height="450" loading="lazy" />
+<figcaption>Automata, running Conway’s Life.</figcaption>
+</figure>
+
+<figure class="figure figure-5">
+<img src="/assets/img/figures/sim-reaction.webp" alt="A maze-like pattern of yellow and dark stripes." width="720" height="450" loading="lazy" />
+<figcaption>Reaction, with feed 0.0545 and kill 0.0620.</figcaption>
+</figure>
 
 <h1 id="how-its-built">How it’s built</h1>
 
@@ -115,7 +146,7 @@
     </div>
   </div>
 </article>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

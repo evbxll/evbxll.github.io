@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=1797676143" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=1797877090" />
     <script>
       window.MathJax = {
         tex: {
@@ -78,9 +78,25 @@
     </details>
     <aside class="why" aria-label="Why I made this">
       <p class="section-label">Why I made this</p>
-      <div data-edit-field="why"><p>I was playing <a href="https://krillion.io">Krillion</a> and found that its creator is a lot like me (23, a programmer). I understood the reference to the “Krillion” meme instantly, and it felt like a simple game that I could have made (I’m not saying it’s easy: if the idea were that easy, I would have thought of it). As of Dec 2026, I estimate the site has made around $10 million from ads, in-game payments and so on. I play <a href="https://www.nytimes.com/games/wordle/index.html">Wordle</a> and consider myself an enjoyer of daily games, so I thought I could try my hand at one.</p>
+      <div class="why-text" data-edit-field="why"><p>I was playing <a href="https://krillion.io">Krillion</a> and found that its creator is a lot like me (23, a programmer). I understood the reference to the “Krillion” meme instantly, and it felt like a simple game that I could have made (I’m not saying it’s easy: if the idea were that easy, I would have thought of it). As of Dec 2026, I estimate the site has made around $10 million from ads, in-game payments and so on. I play <a href="https://www.nytimes.com/games/wordle/index.html">Wordle</a> and consider myself an enjoyer of daily games, so I thought I could try my hand at one.</p>
 </div>
+      <button class="why-more" type="button" hidden>Read the rest</button>
     </aside>
+    <script>
+      // A long box is cut short on phones (main.scss), so the write-up isn't screens away.
+      (function () {
+        var box = document.querySelector('.why');
+        var text = box.querySelector('.why-text');
+        var more = box.querySelector('.why-more');
+        if (!window.matchMedia('(max-width: 860px)').matches || text.offsetHeight < 320) return;
+        box.classList.add('cut');
+        more.hidden = false;
+        more.addEventListener('click', function () {
+          box.classList.remove('cut');
+          more.hidden = true;
+        });
+      })();
+    </script>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Lonely Color" hidden></div>
@@ -93,6 +109,11 @@
 <h2 id="rules">How it plays</h2>
 
 <p>You and nine other players each pick one spot on a color wheel. When the round closes, every point on the wheel goes to whoever picked closest to it, and the player with the biggest patch wins. There is no right color. Where the empty space is depends on what everyone else picked that day.</p>
+
+<figure class="figure figure-small">
+<img src="/assets/img/figures/lonelycolor-round.webp" alt="A color wheel split into ten patches, one around each pick. The largest is outlined in white." width="640" height="640" loading="lazy" />
+<figcaption>A round with ten simulated players. The white outline is the winning patch, a grey near the middle.</figcaption>
+</figure>
 
 <p>There are two modes. Quick rounds last two minutes and are what you see on the front page. The daily round closes at midnight New York time, for people who like a once-a-day game. Each mode has its own leaderboards: this week and all time for the daily round, today and this week for quick rounds.</p>
 
@@ -130,6 +151,11 @@
 <h2 id="reading-people">Reading other players</h2>
 
 <p>Picking the rarest of six identical options is pure luck. Picking a lonely spot on a color wheel isn’t, because people are predictable. My guess, which the bots in the lab are built around, is that people crowd onto bright favorites, and then the people trying to be clever crowd into greys and pastels. Guessing where the crowd will go is where the skill comes in.</p>
+
+<figure class="figure figure-small">
+<img src="/assets/img/figures/lonelycolor-crowd.webp" alt="600 dots on a color wheel, crowded at the bright rim and in the grey middle." width="640" height="640" loading="lazy" />
+<figcaption>That guess, drawn as 600 picks by the prototype’s bots. These aren’t real players.</figcaption>
+</figure>
 
 <h2 id="bot-lab">The bot lab</h2>
 
@@ -219,7 +245,7 @@
     </div>
   </div>
 </article>
-<script src="/assets/js/project.js?v=1797676143"></script>
+<script src="/assets/js/project.js?v=1797877090"></script>
 </main>
 
     <script>

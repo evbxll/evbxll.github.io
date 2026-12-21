@@ -37,6 +37,13 @@
   var toc = document.querySelector('.toc');
   tablist.hidden = false;
   toc.hidden = false;
+  var phone = window.matchMedia('(max-width: 860px)'); // Same width as the phone rules in main.scss.
+
+  // Scroll to the top of the tab's text. The tab bar itself can't be measured: on phones it sticks.
+  function scrollToTabs() {
+    var top = document.querySelector('.project-body').getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top - tablist.offsetHeight - 8 });
+  }
 
   var buttons = panels.map(function (panel, i) {
     var b = document.createElement('button');
@@ -46,7 +53,7 @@
     b.addEventListener('click', function () {
       show(i);
       history.replaceState(null, '', '#' + panel.dataset.id);
-      window.scrollTo({ top: tablist.offsetTop - 8 });
+      scrollToTabs();
     });
     tablist.appendChild(b);
     return b;
@@ -58,6 +65,9 @@
       buttons[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
     });
     buildToc(panels[i]);
+    // Bring the open tab into view in the bar, without moving the page.
+    var b = buttons[i];
+    tablist.scrollLeft = b.offsetLeft - (tablist.clientWidth - b.offsetWidth) / 2;
     // The live app gets the full width: no sidebar next to it.
     document.body.classList.toggle('playing', !!panels[i].querySelector('.play'));
     // A tab with no sections has nothing to list, so it gets no sidebar either.
@@ -68,16 +78,26 @@
 
   function buildToc(panel) {
     toc.innerHTML = '';
-    var label = document.createElement('p');
+    var headings = panel.querySelectorAll('h2[id]');
+    toc.classList.toggle('toc-single', headings.length === 1);
+    // Folded on phones, where the list would push the text off the screen; always open beside it.
+    var list = document.createElement('details');
+    list.open = !phone.matches;
+    var label = document.createElement('summary');
     label.className = 'section-label';
     label.textContent = panel.dataset.title;
-    toc.appendChild(label);
-    panel.querySelectorAll('h2[id]').forEach(function (h) {
+    var count = document.createElement('span');
+    count.className = 'toc-count';
+    count.textContent = headings.length + (headings.length === 1 ? ' section' : ' sections');
+    label.appendChild(count);
+    list.appendChild(label);
+    headings.forEach(function (h) {
       var a = document.createElement('a');
       a.href = '#' + h.id;
       a.textContent = h.textContent;
-      toc.appendChild(a);
+      list.appendChild(a);
     });
+    toc.appendChild(list);
   }
 
   function panelIndexOf(el) {
@@ -95,7 +115,7 @@
     if (i < 0) return false;
     show(i);
     if (target.classList.contains('tab-heading')) {
-      window.scrollTo({ top: tablist.offsetTop - 8 });
+      scrollToTabs();
       return true;
     }
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -114,6 +134,10 @@
       e.preventDefault();
       history.pushState(null, '', '#' + id);
     }
+  });
+
+  phone.addEventListener('change', function () {
+    toc.querySelector('details').open = !phone.matches;
   });
 
   window.addEventListener('popstate', function () {
